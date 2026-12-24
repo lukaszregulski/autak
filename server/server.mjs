@@ -4166,13 +4166,15 @@ var MAPS = [
     weather: "sun",
     env: "desert",
     laps: 3,
+    cam: { near: [46, 34, 24, 45], high: [60, 43, 33, 46], far: [84, 62, 42, 46] },
+    // a flatter look than elsewhere, so the pyramids stand in the picture
     track: [[-300, 300, 8, 55], [190, 300, 8, 45], [298, 268, 8, 36], [318, 120, 8, 36], [258, 92, 8, 20], [178, 84, 8, 18], [172, 20, 8, 22], [236, -14, 9, 20], [332, -50, 10, 34], [332, -230, 11, 45], [220, -306, 13, 34], [96, -280, 14, 26], [84, -196, 13, 22], [118, -126, 11, 20], [84, -76, 10, 18], [-30, -74, 9, 20], [-46, -190, 12, 28], [-110, -286, 14, 34], [-300, -286, 13, 45], [-352, -190, 12, 40], [-318, -92, 11, 24], [-222, -74, 10, 20], [-214, -22, 9, 20], [-88, -24, 8, 20], [-52, 44, 8, 24], [-58, 146, 8, 24], [-138, 172, 8, 22], [-214, 128, 9, 20], [-300, 60, 9, 24], [-368, 112, 9, 34], [-372, 226, 8, 45]],
     jumps: [[40, 300, 2]],
     dirt: [[84, -76, -46, -150], [-300, 60, -214, 128]],
     river: [{ w: 21, pts: [[226, 180, 0], [236, 184, 0], [248, 182, 0]].map((p) => [p[0], p[1], 0, 20]) }],
     h(x, z) {
       const flat = (a, b, r0, r1) => sstep(r1, r0, Math.hypot(x - a, z - b));
-      let p = Math.max(flat(62, 30, 88, 150), flat(-128, -112, 72, 125), flat(172, -152, 44, 85), flat(-263, -186, 26, 60), flat(-141, 86, 24, 60), flat(236, 182, 30, 70), flat(-420, -60, 90, 150), flat(-330, -420, 75, 130), flat(420, -400, 100, 170), flat(150, -470, 85, 150));
+      let p = Math.max(flat(85, 11, 74, 127), flat(-115, -92, 60, 102), flat(24, -221, 50, 85), flat(352, 26, 56, 95), flat(-114, 236, 43, 74), flat(-320, -370, 81, 138), flat(407, -225, 68, 117), flat(-263, -186, 26, 60), flat(-141, 86, 24, 60), flat(236, 182, 30, 70));
       const r = Math.hypot(x, z), far = sstep(330, 700, r), D = (s2, w, a) => {
         const u = (x * 0.82 + z * 0.57) / s2 + N(x, z, s2 * 2.1, 3) * 1.5 + a, f = u - Math.floor(u), cr = 0.35 + 0.65 * sstep(-0.25, 0.35, noise(x / (s2 * 1.3) + a * 7, z / (s2 * 1.3)));
         return (f < 0.74 ? (1 - Math.cos(f / 0.74 * Math.PI)) / 2 : 1 - sstep(0, 1, (f - 0.74) / 0.26)) * w * cr;
@@ -4181,7 +4183,7 @@ var MAPS = [
       h += far * (8 + D(210, 46, 0.2) + N(x, z, 300) * 20);
       const c = Math.hypot((x - 236) * 0.86, z - 182);
       h = lerp(1.6 + c * 0.03, h, sstep(24, 62, c));
-      for (const [a, b, w, r3] of [[62, 30, 142, 0], [-128, -112, 112, 0.3], [172, -152, 66, 0], [150, -470, 130, 0.2]]) {
+      for (const [a, b, w, r3] of [[85, 11, 120, 0], [-115, -92, 96, 0], [24, -221, 80, 0.3], [352, 26, 90, 0], [-114, 236, 70, 0.22], [-320, -370, 130, 0.2], [407, -225, 110, 0]]) {
         const C = Math.cos(r3), S = Math.sin(r3), u = (x - a) * C - (z - b) * S, v = (x - a) * S + (z - b) * C, d = Math.max(Math.abs(u), Math.abs(v)) - w / 2;
         if (d < 17 && d > -10) h += sstep(17, 1, d) * Math.max(0, noise(u / 29 + a, v / 29) + 0.3) * 3.4;
       }
@@ -4502,14 +4504,13 @@ var FIRST = 5;
 var PI2 = Math.PI * 2;
 var wrap = (d, N2) => d < -N2 / 2 ? d + N2 : d > N2 / 2 ? d - N2 : d;
 function initAbilities(race, o, R) {
-  race.abilities = o.abilities !== false;
   race.authority = o.authority !== false;
   race.items = [];
   race.itemN = 0;
   race.abR = R;
   race.cars.forEach((c, i) => {
     const a = o.cars?.[i]?.ability;
-    c.ability = race.abilities && ABILITY[a] ? a : null;
+    c.ability = ABILITY[a] ? a : null;
     c.abCd = c.ability ? FIRST : 0;
     c.spinT = c.iceT = c.immT = 0;
     c.spinD = 1;
@@ -4535,7 +4536,7 @@ var at = (o, p) => {
   o.z = r2(p.z);
   return o;
 };
-var canUse = (race, c) => !!c && !!c.ability && race.abilities && race.state == "race" && !(c.abCd > 0) && !c.wrecked && !c.gone && !c.finished && !c.air && !(c.spinT > 0) && c.speed > 3;
+var canUse = (race, c) => !!c && !!c.ability && race.state == "race" && !(c.abCd > 0) && !c.wrecked && !c.gone && !c.finished && !c.air && !(c.spinT > 0) && c.speed > 3;
 function useAbility(race, id) {
   const c = race.cars[id];
   if (!race.authority || !canUse(race, c)) return false;
@@ -4685,10 +4686,10 @@ var GRAV = 16;
 var KMAX = 0.16;
 var PI22 = Math.PI * 2;
 var DIFF = [
-  // pace: corner speed factor of the best / worst rival; eng: engine; rb: rubber band
-  { hi: 0.73, lo: 0.6, eng: 0.875, rbF: 0.11, rbB: 0.03, agg: 0.7, mis: 1.5, dmgK: 0.6 },
-  { hi: 0.87, lo: 0.72, eng: 0.935, rbF: 0.07, rbB: 0.045, agg: 1, mis: 0.75, dmgK: 0.75 },
-  { hi: 0.95, lo: 0.83, eng: 1, rbF: 0, rbB: 0.06, agg: 1.15, mis: 0.25, dmgK: 0.8 }
+  // pace: corner speed factor of the best / worst rival; eng: engine; grip: tyres (a person has 1.12); rb: rubber band; hurt: damage a rival takes from a knock
+  { hi: 0.73, lo: 0.6, eng: 0.875, grip: 1, rbF: 0.11, rbB: 0.03, agg: 0.7, mis: 1.5, dmgK: 0.6, hurt: 1 },
+  { hi: 0.87, lo: 0.72, eng: 0.935, grip: 1, rbF: 0.07, rbB: 0.045, agg: 1, mis: 0.75, dmgK: 0.75, hurt: 1 },
+  { hi: 1, lo: 0.94, eng: 1.12, grip: 1.35, rbF: 0, rbB: 0.03, agg: 0.5, mis: 0.02, dmgK: 0.8, hurt: 0.3 }
 ];
 var POSE = ["x", "y", "z", "h", "pitch", "roll", "spin", "steer", "speed", "gh"];
 var NP = POSE.length;
@@ -4736,6 +4737,7 @@ var Race = class {
     this.laps = o.laps || 3;
     this.diff = clamp(o.difficulty ?? 1, 0, 2);
     this.damage = o.damage !== false;
+    this.nitro = o.nitro !== false;
     this.R = rng(o.seed ?? 1);
     this.env = { wet: 0, snow: 0 };
     const lo = Math.floor(this.diff), hi = Math.ceil(this.diff), f = this.diff - lo;
@@ -4796,6 +4798,7 @@ var Race = class {
     this.pv = new Float64Array(n * NP);
     this.cu = new Float64Array(n * NP);
     for (const c of this.cars) this.snap(c);
+    if (!this.nitro) for (const c of this.cars) c.nitro = 0;
     initAbilities(this, o, rng((o.seed ?? 1) ^ 24301));
     this.profile();
     this.rank();
@@ -5062,7 +5065,8 @@ var Race = class {
     c.rough = (verge ? 0.7 : curb ? 0.45 : L.sf == 1 ? 0.35 : 0) * clamp(au / 25);
     const dm = c.dmg, ai = c.ai, isAI = !c.isPlayer || c.auto || c.finished;
     let boost = false;
-    if (c.nitroOn && c.nitro > 0 && u > 4 && !air && (c.boost || c.nitro > 0.08)) {
+    if (!this.nitro) c.nitro = 0;
+    else if (c.nitroOn && c.nitro > 0 && u > 4 && !air && (c.boost || c.nitro > 0.08)) {
       boost = true;
       c.nitro = Math.max(0, c.nitro - dt / 3.4);
     } else {
@@ -5070,7 +5074,7 @@ var Race = class {
     }
     c.boost = boost;
     if (!air) {
-      const load = clamp(1 - gap * 3, 0.35, 1), G2 = GRIP * c.grip * mu * load * (1 - 0.06 * dm) * (isAI ? 1 : 1.12);
+      const load = clamp(1 - gap * 3, 0.35, 1), G2 = GRIP * c.grip * mu * load * (1 - 0.06 * dm) * (isAI ? this.D.grip : 1.12);
       let vt = c.vtop * (1 - 0.1 * dm) * (boost ? 1.13 : 1) * (1 + 0.075 * c.draft), A = c.acc * 0.78 * (1 - 0.15 * dm) * (boost ? 1.55 : 1);
       if (isAI) {
         const e = this.D.eng * ai.rub;
@@ -5342,7 +5346,7 @@ var Race = class {
     c.st = p.st;
     c.steer = p.st * lerp(1, 0.45, clamp(Math.hypot(p.vx, p.vz) / 55));
     c.dmg = p.dmg;
-    c.boost = p.boost;
+    c.boost = p.boost && this.nitro;
     c.brake = +p.brake;
     c.hb = p.hb;
     c.throttle = +p.throttle;
@@ -5583,7 +5587,7 @@ var Race = class {
   hurt(c, dv, k) {
     c.hit = Math.max(c.hit, clamp(dv / 10));
     if (c.net || !this.damage) return;
-    const d = Math.max(0, dv * 1.6 - 2.4) * 0.15 * k * (c.human ? 0.2 * (c.auto ? 1 : this.D.dmgK) : 1) / (1 + c.recent * 7);
+    const d = Math.max(0, dv * 1.6 - 2.4) * 0.15 * k * (c.human ? 0.2 * (c.auto ? 1 : this.D.dmgK) : this.D.hurt) / (1 + c.recent * 7);
     if (d > 0 && !c.finished) {
       c.recent += d;
       c.dmg = Math.min(1, c.dmg + d);
@@ -6398,7 +6402,7 @@ var Online = class {
   fix(o) {
     o = o && typeof o == "object" ? o : {};
     const maps = Array.isArray(o.maps) ? [...new Set(o.maps)].filter((m) => this.api.maps.includes(m)) : [];
-    return { mode: o.mode == "tour" ? "tour" : "single", maps: maps.length ? maps : [this.api.maps[0]], laps: int(o.laps, 1, 20, 3), weather: ["auto", "sun", "rain", "snow", "fog"].includes(o.weather) ? o.weather : "auto", difficulty: int(o.difficulty, 0, 2, 1), bots: int(o.bots, 0, 40, 8), grid: ["front", "middle", "back"].includes(o.grid) ? o.grid : "front", damage: o.damage !== false, abilities: o.abilities !== false };
+    return { mode: o.mode == "tour" ? "tour" : "single", maps: maps.length ? maps : [this.api.maps[0]], laps: int(o.laps, 1, 20, 3), weather: ["auto", "sun", "rain", "snow", "fog"].includes(o.weather) ? o.weather : "auto", difficulty: int(o.difficulty, 0, 2, 1), bots: int(o.bots, 0, 40, 8), grid: ["front", "middle", "back"].includes(o.grid) ? o.grid : "front", damage: o.damage === true, nitro: o.nitro === true };
   }
   players() {
     return this.link ? this.people().map((p, i) => ({ id: p.id, name: this.nameOf(p, i), car: int(p.s.car, 0, this.api.nCars - 1, 0), me: p.id === this.link.me, host: i == 0, color: this.colorOf(p), busy: p.s.at == "garage", ld: p.s.ld | 0 })) : [];
@@ -6564,7 +6568,7 @@ var Online = class {
     const n = this.api.nCars;
     if (!Array.isArray(g.ids) || !g.ids.length || g.ids.length > 48 || !g.ids.every((i) => int(i, 0, n - 1, -1) >= 0) || !this.api.maps.includes(g.map) || !Array.isArray(g.own)) return null;
     const own = g.own.filter((o) => Array.isArray(o) && int(o[1], 0, g.ids.length - 1, -1) >= 0).slice(0, MAXP).map((o) => [String(o[0]), o[1], cleanName(o[2]) || "Player"]);
-    return { n: g.n | 0, map: g.map, ids: g.ids, own, laps: int(g.laps, 1, 20, 3), weather: this.fix(g).weather, difficulty: int(g.difficulty, 0, 2, 1), damage: g.damage !== false, abilities: g.abilities !== false, seed: g.seed | 0, race: int(g.race, 1, 20, 1), of: int(g.of, 1, 20, 1) };
+    return { n: g.n | 0, map: g.map, ids: g.ids, own, laps: int(g.laps, 1, 20, 3), weather: this.fix(g).weather, difficulty: int(g.difficulty, 0, 2, 1), damage: g.damage === true, nitro: g.nitro === true, seed: g.seed | 0, race: int(g.race, 1, 20, 1), of: int(g.of, 1, 20, 1) };
   }
   // ---- host: start a race
   start() {
@@ -6575,7 +6579,7 @@ var Online = class {
     const maps = o.mode == "tour" ? o.maps : o.maps.slice(0, 1);
     this.field = null;
     this.seed = Math.random() * 1e9 | 0;
-    this.plan = { maps, laps: o.laps, weather: o.weather, difficulty: o.difficulty, grid: o.grid, bots: o.bots, damage: o.damage, abilities: o.abilities };
+    this.plan = { maps, laps: o.laps, weather: o.weather, difficulty: o.difficulty, grid: o.grid, bots: o.bots, damage: o.damage, nitro: o.nitro };
     this.run(0);
   }
   next() {
@@ -6601,7 +6605,7 @@ var Online = class {
     if (!this.field) this.field = g && i > 0 ? g.ids.filter((_, k) => !g.own.some((o) => o[1] == k)) : mix([...Array(this.api.nCars).keys()].filter((c) => !pl.some((p) => p.car == c))).slice(0, P2.bots);
     const bots = mix(this.field.slice()), at2 = P2.grid == "front" ? 0 : P2.grid == "middle" ? bots.length >> 1 : bots.length, ids = bots.map((c) => c), hum = mix(pl.slice());
     ids.splice(at2, 0, ...hum.map((p) => p.car));
-    const go = { n: Math.max(this.n, g?.n | 0, this.host.s.go?.n | 0) + 1, map: P2.maps[i], laps: P2.laps, weather: P2.weather, difficulty: P2.difficulty, damage: P2.damage !== false, abilities: P2.abilities !== false, seed: Math.random() * 1e9 | 0, ids, own: hum.map((p, k) => [p.id, at2 + k, p.name]), race: i + 1, of: P2.maps.length };
+    const go = { n: Math.max(this.n, g?.n | 0, this.host.s.go?.n | 0) + 1, map: P2.maps[i], laps: P2.laps, weather: P2.weather, difficulty: P2.difficulty, damage: P2.damage === true, nitro: P2.nitro === true, seed: Math.random() * 1e9 | 0, ids, own: hum.map((p, k) => [p.id, at2 + k, p.name]), race: i + 1, of: P2.maps.length };
     this.link.set({ go, ph: "race", t0: null, res: null, tb: i ? this.host.s.tb || null : null, tr: P2.maps.length > 1 ? P2 : null, x: null, f: null });
     this.follow(this.host.s);
     this.api.change();
@@ -6793,7 +6797,7 @@ var Online = class {
   }
   sendEffects(t) {
     const r = this.race, go = this.go, p = {};
-    if (!r.abilities || !r.cars.some((c) => c.ability)) return;
+    if (!r.cars.some((c) => c.ability)) return;
     const was = this.fx.length;
     this.fx = this.fx.filter((e) => t - e[1] < 1.5).slice(-14);
     const l = [go.n, ...this.fx.map(([n, , e]) => [n, ["ab_drop", "ab_boom", "ab_hit"].indexOf(e.t), e.id, e.by ?? e.id, e.item, e.kind, e.n ?? e.dir ?? 0, e.x, e.y, e.z])], top = this.fx.at(-1)?.[0] || 0, fresh = top !== this.fxTop;
@@ -7013,7 +7017,7 @@ function referee(room, cast) {
     },
     race(go) {
       stop();
-      race = new Race(trackOf(go.map), { laps: go.laps, cars: go.ids.map(raceSpec), player: 0, referee: true, humans: go.own.map((o) => o[1]), difficulty: go.difficulty, damage: go.damage, abilities: go.abilities, seed: go.seed });
+      race = new Race(trackOf(go.map), { laps: go.laps, cars: go.ids.map(raceSpec), player: 0, referee: true, humans: go.own.map((o) => o[1]), difficulty: go.difficulty, damage: go.damage, nitro: go.nitro, seed: go.seed });
       last = performance.now();
       sim = setInterval(tick, TICK);
       n.loaded(race);
