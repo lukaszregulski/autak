@@ -1,0 +1,18 @@
+# Restarts the game server on Render when its files change.
+# Needs the repository secret RENDER_DEPLOY_HOOK (Render: autak > Settings > Deploy Hook). Without it the job does nothing.
+name: Deploy game server
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK is not set, nothing to do"; exit 0; fi
+          curl -fsS --retry 3 -X POST -o /dev/null "$HOOK" && echo "Render is deploying"
