@@ -1,0 +1,12 @@
+# Game server for online rooms (Render, free plan). The page itself is on GitHub Pages.
+services:
+  - type: web
+    name: autak
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /autak
+    autoDeployTrigger: commit
