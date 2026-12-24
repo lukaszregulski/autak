@@ -4687,8 +4687,8 @@ var PI22 = Math.PI * 2;
 var DIFF = [
   // pace: corner speed factor of the best / worst rival; eng: engine; rb: rubber band
   { hi: 0.73, lo: 0.6, eng: 0.875, rbF: 0.11, rbB: 0.03, agg: 0.7, mis: 1.5, dmgK: 0.6 },
-  { hi: 0.79, lo: 0.65, eng: 0.88, rbF: 0.12, rbB: 0.03, agg: 1, mis: 1, dmgK: 0.75 },
-  { hi: 0.83, lo: 0.72, eng: 0.93, rbF: 0.025, rbB: 0.045, agg: 1.1, mis: 0.55, dmgK: 0.75 }
+  { hi: 0.87, lo: 0.72, eng: 0.935, rbF: 0.07, rbB: 0.045, agg: 1, mis: 0.75, dmgK: 0.75 },
+  { hi: 0.95, lo: 0.83, eng: 1, rbF: 0, rbB: 0.06, agg: 1.15, mis: 0.25, dmgK: 0.8 }
 ];
 var POSE = ["x", "y", "z", "h", "pitch", "roll", "spin", "steer", "speed", "gh"];
 var NP = POSE.length;
