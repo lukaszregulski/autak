@@ -4058,13 +4058,15 @@ var H = (a) => a.map(([x, y, r]) => [...hp(x, y), 0.5, r]);
 var MAPS = [
   {
     id: "coast",
+    sqK: 0.017,
+    sqAdd: [["pinch", 317, -8], ["pinch", -226, -10]],
     name: "Heronwick Coast",
     sub: "Beach, river bridges and flower meadows",
     weather: "sun",
     env: "summer",
     laps: 3,
     hedge: true,
-    track: [[-320, 300, 10, 60], [232, 300, 8, 22], [226, 246, 8, 16], [122, 252, 10.5, 15], [112, 216, 12, 15], [196, 206, 11.5, 20], [222, 166, 10, 18], [140, 170, 13, 14], [120, 136, 14, 15], [196, 104, 11, 18], [268, 100, 5, 16], [258, 36, 5, 26], [318, -40, 5, 46], [292, -158, 5, 19], [212, -128, 8, 18], [190, -215, 12, 30], [95, -240, 15, 30], [70, -150, 15, 22], [125, -65, 14, 24], [70, -10, 14, 24], [0, -70, 15, 30], [-60, -215, 13, 40], [-190, -250, 6.5, 45], [-238, -150, 3.6, 30], [-150, -88, 4.6, 26], [-165, -5, 8, 26], [-290, -20, 11, 45], [-375, 90, 12, 50], [-385, 230, 12, 50]],
+    track: [[-320, 300, 10, 60], [232, 300, 8, 22], [226, 246, 8, 16], [122, 252, 10.5, 15], [112, 216, 12, 15], [196, 206, 11.5, 20], [222, 166, 10, 18], [140, 170, 13, 14], [120, 136, 14, 15], [196, 104, 11, 18], [268, 100, 5, 16], [258, 36, 5, 26], [318, -40, 5, 46], [292, -158, 5, 19], [212, -128, 8, 18], [190, -215, 12, 30], [95, -240, 17, 30], [34, -168, 20, 30], [34, -104, 20.5, 60], [40, -14, 18, 34], [142, -14, 15, 34], [142, -104, 13, 34], [34, -104, 12.5, 60], [-40, -120, 12.5, 40], [-72, -215, 12.5, 40], [-190, -250, 6.5, 45], [-238, -150, 3.6, 30], [-150, -88, 4.6, 26], [-165, -5, 8, 26], [-290, -20, 11, 45], [-375, 90, 12, 50], [-385, 230, 12, 50]],
     heroes: [["birch", 282, 113, 2.1], ["birch", 287, 94, 1.5], ["palm", 290, 84, 1.2], ["birch", 228, 114, 1.3]],
     jumps: [[60, 300, 2.3]],
     dirt: [[-190, -245, -165, -60]],
@@ -4083,13 +4085,14 @@ var MAPS = [
   },
   {
     id: "gorge",
+    sqK: 0.013,
     name: "Thunder Gorge",
     sub: "Canyon river, waterfall and steaming geysers",
     weather: "rain",
     env: "gorge",
     laps: 3,
-    track: [[-300, -290, 22, 50], [238, -300, 24, 19], [232, -258, 25, 17], [112, -262, 27, 15], [108, -226, 28, 15], [196, -214, 26.5, 16], [218, -176, 25, 16], [128, -172, 23, 14], [104, -132, 22, 16], [206, -116, 20.5, 17], [196, -72, 19, 17], [120, -60, 18, 20], [132, -6, 17, 20], [230, -20, 16, 26], [325, 45, 15, 40], [320, 190, 12, 45], [215, 235, 11, 30], [180, 130, 12, 28], [85, 120, 13, 28], [75, 225, 12, 30], [-30, 300, 11, 40], [-170, 300, 12, 40], [-225, 215, 15, 28], [-140, 150, 18, 24], [-168, 72, 18, 18], [-296, 66, 20, 15], [-304, 30, 20.5, 15], [-196, 24, 21.5, 15], [-188, -12, 28.5, 15], [-286, -18, 30.5, 15], [-296, -56, 32, 15], [-196, -62, 32.5, 18], [-196, -128, 30.5, 20], [-345, -160, 25, 38]],
-    heroes: [["maple", 118, -313, 1.75], ["maple", 150, -315, 1.6], ["maple", 92, -282, 1.3], ["maple", 168, -281, 1.2], ["birch", 170, -242, 1.7], ["birch", 150, -241, 1.3], ["birch", 196, -193, 1.5]],
+    track: [[-300, -290, 22, 50], [238, -300, 24, 19], [232, -258, 25, 17], [112, -262, 27, 15], [108, -226, 28, 15], [196, -214, 26.5, 16], [218, -176, 25, 16], [128, -172, 23, 14], [104, -132, 22, 16], [206, -116, 20.5, 17], [196, -72, 19, 17], [120, -60, 18, 20], [132, -6, 17, 20], [230, -20, 16, 26], [325, 45, 15, 40], [320, 190, 12, 45], [270, 238, 11.5, 34], [196, 238, 11, 60], [106, 238, 12, 32], [106, 126, 14, 32], [196, 126, 16.5, 32], [196, 238, 18.6, 60], [196, 304, 17, 34], [90, 306, 13.5, 60], [-30, 300, 11, 40], [-170, 300, 12, 40], [-225, 215, 15, 28], [-140, 150, 18, 24], [-168, 72, 18, 18], [-296, 66, 20, 15], [-304, 30, 20.5, 15], [-196, 24, 21.5, 15], [-188, -12, 28.5, 15], [-286, -18, 30.5, 15], [-296, -56, 32, 15], [-196, -62, 32.5, 18], [-196, -128, 30.5, 20], [-345, -160, 25, 38]],
+    heroes: [["maple", 118, -313, 1.75], ["maple", 169, 284, 1.5], ["birch", 174, 269, 1.5], ["maple", 146, 274, 1.7], ["conifer", 139, 268, 1.5], ["maple", 158, 260, 1.3], ["maple", 171, 212, 1.5], ["birch", 162, 204, 1.7], ["maple", 156, 212, 1.4], ["conifer", 176, 202, 1.6], ["birch", 166, 215, 1.2], ["maple", 150, -315, 1.6], ["maple", 92, -282, 1.3], ["maple", 168, -281, 1.2], ["birch", 170, -242, 1.7], ["birch", 150, -241, 1.3], ["birch", 196, -193, 1.5]],
     redStart: 1,
     jumps: [[-60, 300, 2.4], [176, -259, 2.1]],
     via: [[-204, -13, -280, -18, 9]],
@@ -4108,12 +4111,13 @@ var MAPS = [
   },
   {
     id: "frost",
+    sqK: 0.011,
     name: "Frostpeak Pass",
     sub: "Snow storms, a frozen lake and alpine cabins",
     weather: "snow",
     env: "winter",
     laps: 3,
-    track: [[-250, 310, 12, 60], [150, 315, 12, 60], [300, 280, 14, 50], [330, 150, 20, 45], [318, 92, 23, 22], [205, 120, 22, 16], [196, 80, 21, 16], [262, 54, 23, 16], [254, 14, 24, 16], [168, 36, 21, 17], [152, 112, 18, 20], [92, 150, 16, 24], [90, 50, 18, 26], [140, -24, 23, 24], [200, -40, 26, 26], [325, -80, 33, 45], [300, -230, 38, 45], [170, -275, 38, 40], [110, -190, 34, 26], [150, -105, 30, 24], [60, -60, 25, 26], [-20, -130, 28, 28], [-40, -260, 32, 38], [-180, -300, 30, 50], [-310, -230, 25, 45], [-300, -110, 20, 30], [-190, -120, 18, 28], [-150, -20, 14, 30], [-260, 30, 12, 35], [-350, 120, 11, 45], [-350, 260, 11, 45]],
+    track: [[-250, 310, 12, 60], [150, 315, 12, 60], [300, 280, 14, 50], [330, 150, 20, 45], [318, 92, 23, 22], [205, 120, 22, 16], [196, 80, 21, 16], [262, 54, 23, 16], [254, 14, 24, 16], [168, 36, 21, 17], [152, 112, 18, 20], [92, 150, 16, 24], [90, 50, 18, 26], [140, -24, 23, 24], [200, -40, 26, 26], [325, -80, 33, 45], [300, -230, 38, 45], [170, -275, 38, 40], [110, -190, 34, 26], [150, -105, 30, 24], [96, -62, 27, 30], [34, -62, 25.5, 60], [-58, -62, 24.5, 34], [-58, 32, 26, 34], [34, 32, 29, 34], [34, -62, 33, 60], [30, -160, 34, 34], [-40, -262, 33, 38], [-180, -300, 30, 50], [-310, -230, 25, 45], [-300, -110, 20, 30], [-190, -120, 18, 28], [-150, -20, 14, 30], [-260, 30, 12, 35], [-350, 120, 11, 45], [-350, 260, 11, 45]],
     jumps: [[125, 315, 2.1]],
     river: [{ w: 62, pts: [[-120, 150, 0], [-90, 175, 0], [-60, 190, 0]].map((p) => [p[0], p[1], 0, 20]) }, { w: 9, pts: [[-60, 190, 0], [30, 235], [30, 350], [80, 480]].map((p) => [p[0], p[1], 0, 40]) }],
     h(x, z) {
@@ -4133,8 +4137,9 @@ var MAPS = [
     laps: 3,
     allConcrete: true,
     runoff: 1.6,
+    via: [[242, -236, -122, -233, 7]],
     // enters the bowl under the south stand, laps the pitch, leaves under the north stand
-    track: [[-180, 300, 0.6, 55], [190, 300, 0.6, 55], [330, 270, 0.6, 45], [330, 120, 0.6, 40], [270, 60, 0.6, 30], [250, -10, 0.6, 26], [90, -12, 0.3, 24], [88, 56, 0.3, 24], [-94, 56, 0.3, 24], [-94, -56, 0.3, 24], [20, -56, 0.3, 22], [40, -150, 0.6, 22], [40, -215, 0.6, 30], [200, -200, 0.6, 34], [300, -150, 0.6, 40], [330, -260, 0.6, 40], [210, -315, 0.6, 45], [-60, -300, 0.6, 40], [-110, -215, 0.6, 30], [-230, -230, 0.6, 40], [-320, -150, 0.6, 45], [-250, -60, 0.6, 30], [-255, 40, 0.6, 30], [-330, 100, 0.6, 40], [-320, 290, 0.6, 55]],
+    track: [[-180, 300, 0.6, 55], [190, 300, 0.6, 55], [330, 270, 0.6, 45], [330, 120, 0.6, 40], [270, 60, 0.6, 30], [250, -10, 0.6, 26], [90, -12, 0.3, 24], [88, 56, 0.3, 24], [-94, 56, 0.3, 24], [-94, -56, 0.3, 24], [20, -56, 0.3, 22], [40, -150, 0.6, 22], [40, -246, 0.6, 60], [40, -352, 0.6, 40], [200, -358, 0.6, 60], [340, -352, 0.6, 42], [336, -236, 0.6, 42], [230, -236, 1.4, 60], [90, -246, 7.8, 60], [-10, -246, 7.8, 60], [-130, -232, 1.2, 40], [-230, -230, 0.6, 40], [-320, -150, 0.6, 45], [-250, -60, 0.6, 30], [-255, 40, 0.6, 30], [-330, 100, 0.6, 40], [-320, 290, 0.6, 55]],
     jumps: [[130, 300, 1.7]],
     river: [],
     h(x, z) {
@@ -4168,7 +4173,7 @@ var MAPS = [
     laps: 3,
     cam: { near: [46, 34, 24, 45], high: [60, 43, 33, 46], far: [84, 62, 42, 46] },
     // a flatter look than elsewhere, so the pyramids stand in the picture
-    track: [[-300, 300, 8, 55], [190, 300, 8, 45], [298, 268, 8, 36], [318, 120, 8, 36], [258, 92, 8, 20], [178, 84, 8, 18], [172, 20, 8, 22], [236, -14, 9, 20], [332, -50, 10, 34], [332, -230, 11, 45], [220, -306, 13, 34], [96, -280, 14, 26], [84, -196, 13, 22], [118, -126, 11, 20], [84, -76, 10, 18], [-30, -74, 9, 20], [-46, -190, 12, 28], [-110, -286, 14, 34], [-300, -286, 13, 45], [-352, -190, 12, 40], [-318, -92, 11, 24], [-222, -74, 10, 20], [-214, -22, 9, 20], [-88, -24, 8, 20], [-52, 44, 8, 24], [-58, 146, 8, 24], [-138, 172, 8, 22], [-214, 128, 9, 20], [-300, 60, 9, 24], [-368, 112, 9, 34], [-372, 226, 8, 45]],
+    track: [[-300, 300, 8, 55], [190, 300, 8, 45], [298, 268, 8, 36], [318, 120, 8, 36], [258, 92, 8, 20], [178, 84, 8, 18], [172, 20, 8, 22], [236, -14, 9, 20], [332, -50, 10, 34], [332, -230, 11, 45], [220, -306, 13, 34], [96, -280, 14, 26], [84, -196, 13, 22], [118, -126, 11, 20], [84, -76, 10, 18], [-30, -74, 9, 20], [-46, -190, 12, 28], [-110, -286, 14, 34], [-300, -286, 13, 45], [-352, -190, 12, 40], [-318, -92, 11, 24], [-222, -74, 10, 20], [-214, -22, 9, 20], [-88, -24, 8, 20], [-46, 44, 8, 24], [-46, 150, 8, 60], [-46, 236, 8, 34], [46, 236, 9.5, 34], [46, 150, 13, 34], [-46, 150, 15.6, 60], [-138, 164, 12, 30], [-214, 128, 9, 20], [-300, 60, 9, 24], [-368, 112, 9, 34], [-372, 226, 8, 45]],
     jumps: [[40, 300, 2]],
     dirt: [[84, -76, -46, -150], [-300, 60, -214, 128]],
     river: [{ w: 21, pts: [[226, 180, 0], [236, 184, 0], [248, 182, 0]].map((p) => [p[0], p[1], 0, 20]) }],
@@ -4202,7 +4207,10 @@ var MAPS = [
     runoff: 1.8,
     posts: true,
     // the tower stands at (0,-20); the track runs between its legs along x=0
-    track: [[-330, 272, 4.4, 60], [330, 272, 4.4, 60], [425, 215, 4.4, 40], [418, 60, 4.4, 40], [424, -60, 4.4, 40], [392, -196, 4.4, 40], [262, -262, 4.4, 24], [222, -164, 4.4, 20], [126, -176, 4.4, 20], [104, -330, 4.4, 30], [-60, -396, 4.4, 40], [-214, -344, 4.4, 34], [-232, -190, 4.4, 24], [-110, -178, 4.4, 24], [0, -190, 4.4, 26], [0, 120, 4.4, 40], [-10, 196, 4.4, 18], [-120, 200, 4.4, 40], [-330, 176, 4.4, 40], [-440, 196, 4.4, 34], [-420, 272, 4.4, 30]],
+    // north loop: over the avenue on a bridge, round, and down through the tunnel that opens onto the tower; south of the river a lap round the arch, leaving over its own entry
+    track: [[-330, 300, 4.4, 50], [330, 300, 4.4, 60], [425, 232, 4.4, 40], [418, 60, 4.4, 40], [424, -60, 4.4, 40], [392, -196, 4.4, 40], [262, -262, 4.4, 24], [222, -164, 4.4, 20], [140, -172, 4.8, 26], [112, -244, 9, 30], [0, -244, 12, 60], [-90, -244, 11, 60], [-196, -250, 6, 40], [-190, -330, 4.4, 60], [-176, -436, 4.4, 42], [0, -436, 4.4, 46], [0, -190, 4.4, 60], [0, 120, 4.4, 60], [0, 150, 4.4, 30], [100, 146, 4.4, 60], [158, 146, 4.4, 26], [158, 176, 4.4, 60], [158, 252, 4.4, 38], [234, 252, 6, 38], [234, 176, 10, 38], [158, 176, 12, 60], [50, 198, 8.4, 60], [-60, 206, 4.4, 60], [-120, 210, 4.4, 60], [-330, 190, 4.4, 40], [-440, 206, 4.4, 34], [-425, 300, 4.4, 34]],
+    via: [[140, -172, -196, -250, 7], [234, 250, -60, 206, 7]],
+    tunnel: { from: [0, -374], to: [0, -306], lead: 34, b: 13, h: 4.8, view: { x: 0, y: 86, z: -20, len: 120, fov: 58 } },
     jumps: [],
     river: [{ w: 24, pts: [[-640, 140, 0], [-300, 118, 0], [0, 104, 0], [300, 86, 0], [640, 50, 0]].map((p) => [p[0], p[1], 0, 120]) }],
     h(x, z) {
@@ -4217,7 +4225,7 @@ var MAPS = [
     env: "china",
     laps: 3,
     size: 1e3,
-    track: [[-300, 312, 8, 55], [262, 312, 8, 45], [352, 262, 8, 34], [340, 140, 8, 30], [252, 96, 8, 20], [214, 186, 8, 18], [122, 196, 8, 18], [92, 84, 9, 22], [166, 14, 12, 24], [300, -24, 20, 34], [352, -140, 29, 34], [246, -206, 36, 26], [150, -120, 39, 24], [52, -196, 42, 24], [-54, -112, 38, 26], [-160, -206, 33, 28], [-304, -186, 26, 34], [-346, -72, 20, 28], [-226, -34, 15, 22], [-204, 52, 11, 22], [-330, 104, 8, 28], [-398, 214, 8, 40]],
+    track: [[-300, 312, 8, 55], [262, 312, 8, 45], [352, 262, 8, 34], [340, 140, 8, 30], [252, 96, 8, 20], [214, 186, 8, 18], [122, 196, 8, 18], [92, 84, 9, 22], [166, 14, 12, 24], [300, -24, 20, 34], [352, -140, 29, 34], [246, -206, 36, 26], [150, -120, 39, 24], [52, -196, 42, 24], [-54, -112, 40.5, 60], [-124, -57, 39, 34], [-58, 6, 36, 34], [12, -54, 33.4, 34], [-54, -112, 33, 60], [-160, -206, 31, 28], [-304, -186, 26, 34], [-346, -72, 20, 28], [-226, -34, 15, 22], [-204, 52, 11, 22], [-330, 104, 8, 28], [-398, 214, 8, 40]],
     jumps: [[60, 312, 1.8]],
     river: [{ w: 15, pts: [[-520, 20, 0], [-420, 30], [-280, 24], [-110, 40], [10, 20], [30, 120], [-60, 180], [-90, 260], [-60, 420], [-40, 520]].map((p) => [p[0], p[1], 0, 60]) }],
     // city plain in the south, steep green ridges in the north; the wall follows one long crest near z=-326
@@ -4241,8 +4249,9 @@ var MAPS = [
     size: 1040,
     runoff: 1.8,
     posts: true,
+    via: [[436, -160, 352, -370, 7]],
     // the park is the rectangle x -240..260, z -330..230
-    track: [[-330, 322, 3.4, 55], [290, 322, 3.4, 45], [352, 270, 3.4, 34], [346, 50, 3.4, 34], [262, 8, 3.4, 28], [176, 78, 3.4, 24], [92, 34, 3.4, 26], [60, -60, 3.4, 24], [-30, -104, 3.4, 24], [24, -190, 3.4, 24], [124, -150, 3.4, 24], [196, -216, 3.4, 30], [330, -232, 3.4, 34], [352, -380, 3.4, 40], [110, -424, 3.4, 45], [-70, -392, 3.4, 34], [-104, -262, 3.4, 28], [-196, -206, 3.4, 28], [-160, -92, 3.4, 24], [-226, -10, 3.4, 28], [-352, -24, 3.4, 34], [-364, 236, 3.4, 44], [-404, 300, 3.4, 20]],
+    track: [[-330, 322, 3.4, 55], [290, 322, 3.4, 45], [352, 270, 3.4, 34], [346, 50, 3.4, 34], [262, 8, 3.4, 28], [176, 78, 3.4, 24], [92, 34, 3.4, 26], [60, -60, 3.4, 24], [-30, -104, 3.4, 24], [24, -190, 3.4, 24], [124, -150, 3.4, 24], [196, -216, 3.4, 30], [338, -232, 3.4, 60], [436, -232, 3.4, 36], [436, -138, 4, 36], [338, -138, 7.5, 36], [338, -232, 10.9, 60], [352, -380, 3.6, 40], [110, -424, 3.4, 45], [-70, -392, 3.4, 34], [-104, -262, 3.4, 28], [-196, -206, 3.4, 28], [-160, -92, 3.4, 24], [-226, -10, 3.4, 28], [-352, -24, 3.4, 34], [-364, 236, 3.4, 44], [-404, 300, 3.4, 20]],
     jumps: [],
     river: [{ w: 34, pts: [[-60, 60, 0], [-30, 76, 0], [-6, 96, 0]].map((p) => [p[0], p[1], 0, 20]) }, { w: 12, pts: [[-6, 96, 0], [70, 100, 0], [110, 130, 0]].map((p) => [p[0], p[1], 0, 30]) }, { w: 36, pts: [[150, -60, 0], [168, -50, 0], [176, -40, 0]].map((p) => [p[0], p[1], 0, 20]) }, { w: 23, pts: [[-2, -30, 0], [14, -42, 0], [32, -32, 0]].map((p) => [p[0], p[1], 0, 20]) }, { w: 11, pts: [[7, -117, 0], [21, -127, 0], [34, -137, 0]].map((p) => [p[0], p[1], 0, 30]) }],
     h(x, z) {
@@ -4262,7 +4271,7 @@ var MAPS = [
     frozenSea: 1,
     thin: 0.42,
     // Warsaw in the south-east, Krakow in the west, the frozen Baltic along the north edge
-    track: [[-330, 332, 6, 55], [330, 332, 6, 55], [392, 262, 6, 45], [376, 84, 6, 34], [262, 34, 6, 28], [150, 62, 6, 26], [52, 34, 6, 26], [34, -62, 6, 26], [150, -112, 6, 28], [322, -84, 6, 34], [402, -176, 6, 40], [372, -296, 5, 34], [214, -322, 4.4, 40], [-10, -306, 4.4, 50], [-236, -322, 4.4, 40], [-372, -268, 5, 34], [-392, -160, 7, 30], [-290, -112, 9, 26], [-176, -150, 10, 26], [-92, -72, 10, 30], [-112, 36, 9, 30], [-104, 142, 8, 30], [-186, 222, 7, 30], [-318, 196, 6.5, 30], [-412, 240, 6, 30]],
+    track: [[-330, 332, 6, 55], [330, 332, 6, 55], [392, 262, 6, 45], [376, 84, 6, 34], [262, 34, 6, 28], [150, 62, 6, 26], [42, 34, 6, 26], [42, -56, 6, 60], [42, -140, 6.5, 32], [-38, -140, 8, 32], [-38, -56, 11, 32], [42, -56, 13.6, 60], [160, -78, 8, 40], [322, -84, 6, 34], [402, -176, 6, 40], [372, -296, 5, 34], [214, -322, 4.4, 40], [-10, -306, 4.4, 50], [-236, -322, 4.4, 40], [-372, -268, 5, 34], [-392, -160, 7, 30], [-290, -112, 9, 26], [-176, -150, 10, 26], [-92, -72, 10, 30], [-112, 36, 9, 30], [-104, 142, 8, 30], [-186, 222, 7, 30], [-318, 196, 6.5, 30], [-412, 240, 6, 30]],
     jumps: [[120, 332, 1.9]],
     river: [{ w: 19, pts: [[-520, -70, 0], [-452, -44], [-404, 10], [-398, 70], [-436, 122], [-520, 150]].map((p) => [p[0], p[1], 0, 60]) }],
     h(x, z) {
@@ -4353,6 +4362,10 @@ var Track = class {
         this.via[i] = v[4];
       }
     }
+    if (def.tunnel) {
+      const q = def.tunnel;
+      this.tunnels = [{ i0: this.near(...q.from), i1: this.near(...q.to), b: q.b, h: q.h, lead: q.lead, view: q.view }];
+    }
     for (const d of def.dirt || []) {
       let a = this.near(d[0], d[1]), b = this.near(d[2], d[3]);
       if ((b - a + N2) % N2 > N2 / 2) [a, b] = [b, a];
@@ -4384,6 +4397,10 @@ var Track = class {
       const i = (j + q + N2) % N2;
       this.wL[i] = this.wR[i] = hw + 1.7;
     }
+    for (const q of this.tunnels || []) for (let i = q.i0 - 14; i <= q.i1 + 14; i++) {
+      const a = (i + N2) % N2;
+      this.wL[a] = this.wR[a] = hw + 1.7;
+    }
     this.smooth("wL", 6);
     this.smooth("wR", 6);
     for (let i = 0; i < N2; i++) for (let s2 = 0; s2 < 2; s2++) {
@@ -4391,7 +4408,80 @@ var Track = class {
       this.wt[i * 2 + s2] = this.bridge[i] ? 0 : this.surf[i] == 1 ? 1 : def.posts ? this.curbL[i] > 0.35 ? 0 : 4 : def.env == "winter" ? this.curbL[i] > 0.35 ? 3 : 1 : c || def.allConcrete ? 0 : (Math.floor(i / 46) + s2) % (def.hedge ? 3 : 2) ? def.hedge && (Math.floor(i / 46) + s2) % 3 == 2 ? 2 : 1 : 0;
     }
     for (let i = 0; i < N2; i++) for (let s2 = 0; s2 < 2; s2++) for (let q = -3; q <= 3; q++) if (this.bridge[(i + q + N2) % N2]) this.wt[i * 2 + s2] = 0;
+    this.squeezes();
     this.raceLine();
+  }
+  // places that push the field together: 'pinch' both sides close in, 'chicane' left then right, 'island' splits the road in two lanes that merge again.
+  // sL/sR: how far a car may go to either side (wL/wR stay the outer walls), ib/ic: half width and centre of an island. Set by def.squeeze, else on the straightest stretches
+  squeezes() {
+    const N2 = this.N, ds = this.ds, hw = this.hw, W = (i) => (i % N2 + N2) % N2, f = () => new Float32Array(N2);
+    this.sL = this.wL.slice();
+    this.sR = this.wR.slice();
+    this.ib = f();
+    this.ic = f();
+    this.sq = [];
+    this.tight = new Uint8Array(N2);
+    const LEN = { pinch: 66, chicane: 122, island: 76 };
+    if (this.def.squeeze === 0) return;
+    const bad = new Uint8Array(N2), no = (i, a, b) => {
+      for (let q = -Math.round(a / ds); q <= Math.round(b / ds); q++) bad[W(i + q)] = 1;
+    };
+    for (let i = 0; i < N2; i++) {
+      if (Math.abs(this.k[i]) > (this.def.sqK || 62e-4)) no(i, 4, 14);
+      if (this.bridge[i]) no(i, 14, 14);
+      if (this.surf[i] == 1) no(i, 8, 8);
+    }
+    no(0, 130, 270);
+    for (const j of this.jump || []) no(j, 60, 110);
+    for (const q of this.tunnels || []) no(q.i0, 70, (q.i1 - q.i0) * ds + (q.view?.len || 0) + 20);
+    for (let i = 0; i < N2; i += 2) if (this.bridge[i]) for (let j = 0; j < N2; j += 2) {
+      const g = Math.min(W(i - j), W(j - i));
+      if (g > 20 && Math.hypot(this.x[i] - this.x[j], this.z[i] - this.z[j]) < 11) no(j, 12, 16);
+    }
+    const runs = [];
+    for (let i = 0; i < N2; i++) if (!bad[i] && bad[W(i - 1)]) {
+      let n = 0;
+      while (!bad[W(i + n)] && n < N2) n++;
+      runs.push([i, n * ds]);
+    }
+    runs.sort((a, b) => b[1] - a[1]);
+    const turn = [...this.def.id].reduce((a, c) => a + c.charCodeAt(0), 0), K = ["pinch", "island", "chicane"];
+    const far = (i, m) => this.sq.every((q) => {
+      const d = Math.abs(i - q.i0);
+      return Math.min(d, N2 - d) * ds > m;
+    });
+    for (const [i, len] of runs) for (let at2 = len > 200 ? 40 : len > 130 ? 16 : 2; this.sq.length < 5; at2 += 250) {
+      let kind = null;
+      for (let q = 0; q < 3 && !kind; q++) {
+        const c = K[(turn + this.sq.length + q) % 3];
+        if (at2 + LEN[c] <= len) kind = c;
+      }
+      if (!kind) break;
+      const i0 = W(i + Math.round(at2 / ds));
+      if (far(i0, 230)) this.sq.push({ kind, i0, n: Math.round(LEN[kind] / ds) });
+    }
+    for (const [kind, x, z] of this.def.sqAdd || []) this.sq.push({ kind, i0: this.near(x, z), n: Math.round(LEN[kind] / ds) });
+    for (const q of this.sq) {
+      const bump = (A, a, up, hold, dn, to) => {
+        for (let m = 0; m <= up + hold + dn; m += ds) {
+          const i = W(q.i0 + Math.round((a + m) / ds)), w = m < up ? m / up : m < up + hold ? 1 : 1 - (m - up - hold) / dn;
+          A[i] = Math.min(A[i], lerp(A[i], to, sstep(0, 1, w) * 0.35 + w * 0.65));
+        }
+      };
+      const h = q.i0 % 2;
+      if (q.kind == "pinch") {
+        bump(this.sL, 0, 30, 14, 20, 3.9);
+        bump(this.sR, 0, 30, 14, 20, 3.9);
+      } else if (q.kind == "chicane") {
+        bump(h ? this.sL : this.sR, 0, 28, 10, 18, 0.6);
+        bump(h ? this.sR : this.sL, 64, 28, 10, 18, 0.6);
+      } else for (let m = 0; m <= 76; m += ds) {
+        const i = W(q.i0 + Math.round(m / ds)), w = Math.min(1, (m + 0.6) / 16, (76 - m + 0.6) / 12);
+        this.ib[i] = 0.25 + 1.55 * w;
+        this.ic[i] = 0;
+      }
+      for (let m = -12; m <= q.n + 4; m++) this.tight[W(q.i0 + m)] = 1;
+    }
   }
   smooth(k, R) {
     const a = this[k], N2 = this.N, b = a.slice();
@@ -4417,12 +4507,24 @@ var Track = class {
     return b;
   }
   raceLine() {
-    const N2 = this.N, o = this.line, lim = this.hw - 1.9;
+    const N2 = this.N, o = this.line, lim = this.hw - 1.9, lo = new Float32Array(N2), hi = new Float32Array(N2);
+    for (let i = 0; i < N2; i++) {
+      lo[i] = -Math.min(lim, this.sL[i] - 1.7);
+      hi[i] = Math.min(lim, this.sR[i] - 1.7);
+    }
+    for (const q of this.sq) if (q.kind == "island") {
+      const s2 = q.i0 % 2;
+      for (let m = -14; m <= q.n + 4; m++) {
+        const i = (q.i0 + m + N2) % N2;
+        if (s2) lo[i] = 3.6;
+        else hi[i] = -3.6;
+      }
+    }
     const px = (i) => this.x[i] + this.rx[i] * o[i], pz = (i) => this.z[i] + this.rz[i] * o[i];
     for (const st of [24, 16, 8, 4, 2, 1]) for (let it = 0; it < (st > 4 ? 60 : 40); it++) for (let i = 0; i < N2; i++) {
       const a = (i + N2 - st) % N2, b = (i + st) % N2;
       const mx = (px(a) + px(b)) / 2 - px(i), mz = (pz(a) + pz(b)) / 2 - pz(i);
-      o[i] = clamp(o[i] + (mx * this.rx[i] + mz * this.rz[i]) * 0.6, -lim, lim);
+      o[i] = clamp(o[i] + (mx * this.rx[i] + mz * this.rz[i]) * 0.6, lo[i], hi[i]);
     }
     this.smooth("line", 3);
     const g = 20, K = new Float32Array(N2);
@@ -4467,8 +4569,8 @@ var Track = class {
     out.s = i0 + f;
     const L = (k) => this[k][i0] + (this[k][i1] - this[k][i0]) * f;
     out.k = L("k");
-    out.wL = L("wL");
-    out.wR = L("wR");
+    out.wL = L("sL");
+    out.wR = L("sR");
     out.bank = L("bank");
     out.y0 = L("y");
     out.slope = L("slope");
@@ -5290,7 +5392,7 @@ var Race = class {
           const cl = d < 0 ? Math.max(0, o.speed - v) * 1.1 : Math.max(0, v - o.speed) * 0.6;
           g = Math.min(g, Math.abs(d) - 6 - cl);
         }
-        const sc = Math.min(g, 12) * 3 - q * 0.5 - (lat == t.line[i] ? 0 : 1) - (this.airZ[i] ? 20 : 0);
+        const sc = Math.min(g, 12) * 3 - q * 0.5 - (lat == t.line[i] ? 0 : 1) - (this.airZ[i] || t.tight[i] ? 20 : 0);
         if (sc > bs) {
           bs = sc;
           best = i;
@@ -5637,6 +5739,27 @@ var Race = class {
   }
   walls(c, dt) {
     const L = c.loc, q = c.rad + 0.1;
+    if (this.t.ib[L.i]) {
+      const t = this.t, b = t.ib[L.i], o = t.ic[L.i], s2 = L.lat >= o ? 1 : -1, pen = b + c.hw - Math.abs(L.lat - o);
+      if (s2 > 0) L.wL = -(o + b);
+      else L.wR = o - b;
+      if (pen > 0.3) {
+        const u = Math.hypot(c.vx, c.vz), k = 1 - Math.min(0.5, 3 * dt);
+        c.vx *= k;
+        c.vz *= k;
+        if (c.evT <= 0 && u > 5) {
+          c.evT = 0.35;
+          this.stats.wallHits++;
+          this.hurt(c, u * 0.12, 0.8);
+          this.events.push({ t: "hit", a: c.id, b: -1, x: c.x + L.tx * c.hl, y: c.y + 0.5, z: c.z + L.tz * c.hl, nx: -L.tx, nz: -L.tz, imp: Math.min(9, u * 0.2) });
+        }
+        const m = Math.min(pen, 16 * dt) * s2;
+        c.x += -L.tz * m;
+        c.z += L.tx * m;
+        L.lat += m;
+        return;
+      }
+    }
     if (L.lat + q < L.wR && L.lat - q > -L.wL) return;
     const rx = -L.tz, rz = L.tx;
     for (let it = 0; it < 2; it++) {
@@ -5742,6 +5865,26 @@ var Race = class {
     let pl = line + a.fav * sstep(0.02, 4e-3, Math.abs(t.k[iL])) + (a.misT > 0 ? a.misO : 0) + Math.sin(this.time * 0.23 + a.phase) * 0.5;
     if (this.time < 5 && c.prog < 60) pl = lerp(c.loc.lat, pl, clamp((this.time - 2) / 4));
     pl = clamp(pl, -lim, lim);
+    let fight = 0;
+    let lo = -lim, hi = lim, isl = 0;
+    {
+      const far2 = Math.round((14 + u * 1.05) / ds), e = c.hw + 0.3;
+      for (let q = -2; q <= far2; q += 2) {
+        const i = (c.i + q + N2) % N2;
+        if (!t.tight[i]) continue;
+        fight = 1;
+        lo = Math.max(lo, e - t.sL[i]);
+        hi = Math.min(hi, t.sR[i] - e);
+        if (t.ib[i]) isl = Math.max(isl, t.ib[i] + e);
+      }
+      if (isl) {
+        const s2 = Math.abs(c.loc.lat) > 1.2 && c.loc.lat * (a.side || (a.side = c.id & 1 ? 1 : -1)) < 0 && t.ib[(c.i + Math.round(u * 0.5 / ds)) % N2] ? Math.sign(c.loc.lat) : a.side;
+        pl = s2 * Math.max(isl + 0.4, Math.abs(pl));
+        pl = clamp(pl, lo, hi);
+      } else a.side = 0;
+      if (lo > hi) lo = hi = (lo + hi) / 2;
+      pl = clamp(pl, lo, hi);
+    }
     const NB = this.nb || (this.nb = []);
     let m = 0;
     c.draft = 0;
@@ -5764,12 +5907,29 @@ var Race = class {
       o._d = d;
       NB[m++] = o;
     }
+    a.ramC = (a.ramC ?? 3 + c.id % 7) - dt;
+    if (a.ram > 0) {
+      a.ram -= dt;
+      const o = a.ramO;
+      let d = (o.s - c.s) * ds;
+      if (d > t.len / 2) d -= t.len;
+      if (d < -t.len / 2) d += t.len;
+      if (o.gone || Math.abs(d) > 6 || Math.abs(o.y - c.y) > 2 || Math.abs(t.k[iL]) > 0.02) a.ram = 0;
+      else pl = clamp(o.loc.lat, lo, hi);
+    } else if (a.ramC <= 0 && u > 16 && this.time > 7 && Math.abs(t.k[iL]) < 0.012 && !c.finished) for (let q = 0; q < m; q++) {
+      const o = NB[q];
+      if (Math.abs(o._d) > 4.2 || Math.abs(o.loc.lat - c.loc.lat) > 5 || o.wrecked || o.finished || R() > (o.human ? 0.5 : 0.22) * (this.damage ? 0.4 : 1)) continue;
+      a.ram = R.r(0.7, 1.3);
+      a.ramO = o;
+      a.ramC = R.r(5, 11) * (1.5 - a.aggr);
+      break;
+    }
     const base = c.loc.lat, cur = clamp(a.off + line, -lim, lim);
     let bc = 1e9, bl = pl;
     const tight = sstep(8e-3, 0.03, Math.abs(t.k[iL]));
     for (let k = -1; k < 9; k++) {
-      const x = k < 0 ? pl : -lim + 2 * lim * k / 8;
-      let w = Math.abs(x - pl) * lerp(0.32, 0.6, tight) + Math.abs(x - base) * 0.12 + Math.abs(x - cur) * 0.28;
+      const x = k < 0 ? pl : lo + (hi - lo) * k / 8;
+      let w = (isl && Math.abs(x) < isl ? 30 : 0) + (isl && x * c.loc.lat < 0 && Math.abs(c.loc.lat) > isl * 0.6 ? 12 : 0) + Math.abs(x - pl) * lerp(0.32, 0.6, tight) + Math.abs(x - base) * 0.12 + Math.abs(x - cur) * 0.28;
       for (let q = 0; q < m; q++) {
         const o = NB[q], d = o._d, ol = o.loc.lat + clamp((o.vx * -o.loc.tz + o.vz * o.loc.tx) * 0.35, -2, 2), sep = (c.wid + o.wid) / 2, ov = sstep(sep + 1, sep + 0.05, Math.abs(x - ol)), cs = u - o.speed;
         const L = (c.len + o.len) / 2;
@@ -5778,9 +5938,10 @@ var Race = class {
             const T = clamp(1 - (d - L) / (9 + Math.max(0, cs) * 2.4));
             w += ov * T * (1.3 + clamp(cs, 0, 14) * 0.75 + (o.wrecked || o.speed < 6 ? 8 : 0));
           }
-        } else if (d > -L - 0.8) {
-          w += ov * 7;
-          if ((ol - base) * (x - ol) > 0 || x > ol != base > ol) w += 6;
+        } else if (a.ram > 0 && o === a.ramO) continue;
+        else if (d > -L - 0.8) {
+          w += ov * (fight ? 2.2 : 7);
+          if (!fight && ((ol - base) * (x - ol) > 0 || x > ol != base > ol)) w += 6;
         } else if (ov > 0 && cs < -0.5 && d > -16) w += ov * (1.6 - a.aggr * 1.9) * clamp(-cs / 5);
       }
       if (w < bc) {
@@ -5798,7 +5959,7 @@ var Race = class {
       const ol = o.loc.lat;
       const dl = Math.abs(ol - lat), dt2 = Math.abs(ol - (lat + clamp(bl - lat, -1.6, 1.6)));
       if (gp < -1.2 || Math.min(dl, dt2) > sep) continue;
-      const mg = (this.time < 25 ? 0.8 : 0) + (0.5 + 1.6 * (1 - clamp(a.aggr))) * (a.bump > 0 ? -1.5 : 1), g = gp - mg - Math.max(0, u - o.speed) * 0.12;
+      const mg = (this.time < 25 ? 0.8 : 0) - (fight && this.time > 12 ? 0.9 : 0) + (0.5 + 1.6 * (1 - clamp(a.aggr))) * (a.bump > 0 ? -1.5 : 1), g = gp - mg - Math.max(0, u - o.speed) * 0.12;
       const os2 = Math.max(0, o.speed);
       let v = g > 0 ? Math.sqrt(os2 * os2 + 2 * 9 * this.muT[c.i] * g) + 0.4 : os2 + g * 1.2 - 0.3;
       if (a.bump > 0) v += 2;
@@ -5854,7 +6015,7 @@ var Race = class {
     const mr = lerp(2.6, 5.2, clamp(u / 45));
     a.offS += clamp(a.off - a.offS, -mr * dt, mr * dt);
     const dT = 5.5 + Math.max(0, u) * 0.34, ii = (c.s + dT / ds) % N2, i0 = Math.floor(ii), f = ii - i0, i1 = (i0 + 1) % N2;
-    const tl = clamp(lerp(t.line[i0], t.line[i1], f) + a.offS, -lim, lim);
+    const tl = clamp(lerp(t.line[i0], t.line[i1], f) + a.offS, Math.max(-lim, c.hw + 0.1 - t.sL[i0]), Math.min(lim, t.sR[i0] - c.hw - 0.1));
     const X = lerp(t.x[i0], t.x[i1], f) + lerp(t.rx[i0], t.rx[i1], f) * tl - c.x, Z2 = lerp(t.z[i0], t.z[i1], f) + lerp(t.rz[i0], t.rz[i1], f) * tl - c.z;
     const dir2 = u > 5 ? lerp(c.h, c.h + angDiff(Math.atan2(c.vx, c.vz), c.h), 0.35) : c.h;
     const e = angDiff(Math.atan2(X, Z2), dir2);
@@ -6433,6 +6594,7 @@ var Online = class {
     this.started = 0;
     this.hosted = false;
     this.field = null;
+    this.told = false;
   }
   get on() {
     return !!this.link && !this.link.closed;
@@ -6468,7 +6630,7 @@ var Online = class {
     return { mode: o.mode == "tour" ? "tour" : "single", maps: maps.length ? maps : [this.api.maps[0]], laps: int(o.laps, 1, 20, 3), weather: ["auto", "sun", "rain", "snow", "fog"].includes(o.weather) ? o.weather : "auto", difficulty: int(o.difficulty, 0, 2, 1), bots: int(o.bots, 0, 40, 8), grid: ["front", "middle", "back"].includes(o.grid) ? o.grid : "front", damage: o.damage === true, nitro: o.nitro === true };
   }
   players() {
-    return this.link ? this.people().map((p, i) => ({ id: p.id, name: this.nameOf(p, i), car: int(p.s.car, 0, this.api.nCars - 1, 0), me: p.id === this.link.me, host: i == 0, color: this.colorOf(p), busy: p.s.at == "garage", ld: p.s.ld | 0 })) : [];
+    return this.link ? this.people().map((p, i) => ({ id: p.id, name: this.nameOf(p, i), car: int(p.s.car, 0, this.api.nCars - 1, 0), me: p.id === this.link.me, host: i == 0, color: this.colorOf(p), busy: p.s.at == "garage", line: Array.isArray(p.s.li) ? [int(p.s.li[0], 1, 3, 1), int(p.s.li[1], 0, 9999, 0)] : null, ld: p.s.ld | 0 })) : [];
   }
   nameOf(p, i) {
     return cleanName(p.s.nm) || "Player " + ((i ?? 0) + 1);
@@ -6600,6 +6762,7 @@ var Online = class {
         this.off = this.pings.reduce((m, q) => q[0] < m[0] ? q : m)[1];
         this.rtt = rtt;
         this.offOf = id;
+        this.rate();
       }
       if ("t0" in p) this.lastT0 = s2.t0 || this.lastT0;
       if ("go" in p || "ph" in p || "res" in p || k == "join") this.follow(s2);
@@ -7053,6 +7216,19 @@ var Online = class {
       return p && p.id !== this.link.me && p.s.ld !== go.n;
     }).map((o) => o[2]);
     return l.length ? "Waiting for " + l.slice(0, 3).join(", ") + (l.length > 3 ? ` and ${l.length - 3} more` : "") : "Get ready";
+  }
+  /** how good my connection is, from the last answers. Only in the lobby: while a race loads, a busy page answers late on the best of lines */
+  rate() {
+    const l = this.pings.map((p) => p[0] * 1e3).sort((a, b) => a - b);
+    if (this.go || l.length < 4 || globalThis.document?.hidden) return;
+    const ms = Math.round(l[1] / 5) * 5, mid = l[l.length >> 1], lv = ms < 180 && mid < 300 ? 3 : ms < 320 && mid < 550 ? 2 : 1, was = this.link.mine.li;
+    if (lv == 1 && l.length > 8 && !this.told) {
+      this.told = true;
+      this.api.toast("Weak connection", "red", "Others may see your car jump. Try to get closer to your Wi-Fi.");
+    }
+    if (was && was[0] === lv && Math.abs(was[1] - ms) < Math.max(20, was[1] * 0.3)) return;
+    this.link.set({ li: [lv, ms] });
+    this.api.change();
   }
   ping() {
     this.pingT = now();
