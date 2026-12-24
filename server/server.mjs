@@ -5315,7 +5315,8 @@ var Race = class {
   // ---- online play. c.net = this car is driven on another machine: it follows the received states instead of the tyre model.
   /** p: one car from unpackCars, t: race time it was sent at */
   receive(c, p, t) {
-    const N2 = this.t.N, age = clamp(this.time - t, 0, 0.35), h = p.h + p.yaw * age, a = p.yaw * age, m = a * 0.5, rot = (q, x2, z2) => [x2 * Math.cos(q) + z2 * Math.sin(q), z2 * Math.cos(q) - x2 * Math.sin(q)];
+    if (c.nt && t < c.nt && t > c.nt - 2) return;
+    const N2 = this.t.N, late = clamp(this.time - t, 0, 1.2), age = Math.min(late, 0.25), h = p.h + p.yaw * age, a = p.yaw * age, m = a * 0.5, rot = (q, x2, z2) => [x2 * Math.cos(q) + z2 * Math.sin(q), z2 * Math.cos(q) - x2 * Math.sin(q)];
     if (!(p.i < N2) || p.id !== c.id) return;
     const was = c.wrecked;
     if (p.wrecked && !was) {
@@ -5336,13 +5337,32 @@ var Race = class {
       }
       return;
     }
-    const v = rot(m, p.vx, p.vz), e = rot(a, p.vx, p.vz), x = p.x + v[0] * age, z = p.z + v[1] * age, far = !c.nt || Math.hypot(c.x - x, c.z - z) > 9 || c.gone;
+    const v = rot(m, p.vx, p.vz), e = rot(a, p.vx, p.vz), g = this.gh || (this.gh = { loc: {} });
+    g.x = p.x + v[0] * age;
+    g.z = p.z + v[1] * age;
+    g.h = h;
+    g.vx = e[0];
+    g.vz = e[1];
+    g.i = p.i;
+    if (late > age) {
+      this.t.locate(g.x, g.z, g.i, g.loc);
+      g.i = g.loc.i;
+      for (let r = late - age; r > 1e-3; r -= 0.07) {
+        const q = Math.min(r, 0.07);
+        this.coast(g, q);
+        g.x += g.vx * q;
+        g.z += g.vz * q;
+        this.t.locate(g.x, g.z, g.i, g.loc);
+        g.i = g.loc.i;
+      }
+    }
+    const x = g.x, z = g.z, far = !c.nt || Math.hypot(c.x - x, c.z - z) > 45 || c.gone;
     c.gone = false;
     c.nt = t;
     c.ntL = this.time;
-    c.vx = e[0];
-    c.vz = e[1];
-    c.yaw = p.yaw;
+    c.vx = g.vx;
+    c.vz = g.vz;
+    c.yaw = late > age ? 0 : p.yaw;
     c.st = p.st;
     c.steer = p.st * lerp(1, 0.45, clamp(Math.hypot(p.vx, p.vz) / 55));
     c.dmg = p.dmg;
@@ -5355,8 +5375,8 @@ var Race = class {
     if (far) {
       c.x = x;
       c.z = z;
-      c.h = h;
-      c.i = p.i;
+      c.h = g.h;
+      c.i = g.i;
       c.ex = c.ez = c.eh = 0;
       this.t.locate(x, z, c.i, c.loc);
       c.i = c.loc.i;
@@ -5368,7 +5388,7 @@ var Race = class {
     } else {
       c.ex = c.x - x;
       c.ez = c.z - z;
-      c.eh = angDiff(c.h, h);
+      c.eh = angDiff(c.h, g.h);
     }
     c.laps += Math.round((p.laps * N2 + p.i - (c.laps * N2 + c.s)) / N2);
     this.lapsOf(c);
@@ -5389,14 +5409,34 @@ var Race = class {
     this.save(this.cu);
     this.load(clamp(this.acc / SUB));
   }
-  ghost(c, dt) {
-    const L = c.loc, k = Math.min(1, dt * 9);
-    if (this.time - (c.ntL || 0) > 0.7) {
+  /** no fresh news of a car: it is most likely still following the road, so it does that here too, slowing for corners */
+  coast(c, dt) {
+    const L = c.loc, v = c.vx * L.tx + c.vz * L.tz;
+    if (v < 4) {
       const q = 1 - Math.min(1, dt * 1.2);
       c.vx *= q;
       c.vz *= q;
-      c.yaw *= q;
+      return;
     }
+    const top = this.vL[(c.i + Math.round(v * 0.3 / this.t.ds)) % this.t.N] * 0.85, w = v > top ? Math.max(top, v - 14 * dt) : v, lim = this.t.hw - 1.3, u = Math.abs(L.lat) > lim ? -Math.sign(L.lat) : (c.vz * L.tx - c.vx * L.tz) * (1 - Math.min(1, dt * 5));
+    c.vx = L.tx * w - L.tz * u;
+    c.vz = L.tz * w + L.tx * u;
+    c.h += angDiff(Math.atan2(L.tx, L.tz), c.h) * Math.min(1, dt * 6);
+  }
+  ghost(c, dt) {
+    const L = c.loc, age = this.time - (c.ntL || 0), off = Math.hypot(c.ex || 0, c.ez || 0), sp = Math.hypot(c.vx, c.vz);
+    let k = Math.min(1, dt * 9);
+    if (age > 0.15 && !c.air) {
+      c.yaw = 0;
+      this.coast(c, dt);
+      if (age > 5) {
+        const q = 1 - Math.min(1, dt * 1.2);
+        c.vx *= q;
+        c.vz *= q;
+      }
+    }
+    if (off > 0.01) k = Math.min(k, (4 + sp * 0.2 + off * 1.2) * dt / off);
+    c.soft = age > 0.6 || off > 3;
     const a = c.yaw * dt, s2 = Math.sin(a), o = Math.cos(a), vx = c.vx * o + c.vz * s2;
     c.vz = c.vz * o - c.vx * s2;
     c.vx = vx;
@@ -5482,7 +5522,7 @@ var Race = class {
       const ax = A.x, az = A.z;
       for (let b = a + 1; b < n; b++) {
         const B2 = cs[b];
-        if (A.net && B2.net) continue;
+        if (A.net && (B2.net || A.soft) || B2.net && B2.soft) continue;
         const dx = B2.x - ax, dz = B2.z - az;
         if (dx > 6 || dx < -6 || dz > 6 || dz < -6 || B2.gone) continue;
         const r = A.rad + B2.rad;
@@ -6060,6 +6100,7 @@ var WsLink = class _WsLink extends Link {
     const to = setTimeout(() => ws.close(), this.wake && !this.me ? 3e4 : 8e3);
     ws.onopen = () => ws.send(JSON.stringify({ j: code, k: this.key, ...this.me ? { r: 1 } : {} }));
     ws.onmessage = (e) => {
+      this.heard = Date.now();
       let m;
       try {
         m = JSON.parse(e.data);
@@ -6090,6 +6131,19 @@ var WsLink = class _WsLink extends Link {
         const mine = old.get(this.me);
         this.peers = new Map(m.w.peers.map((p) => [p.id, { id: p.id, o: p.o, s: p.s || {} }]));
         this.t0 = 0;
+        this.watch ??= setInterval(() => {
+          if (this.closed) return clearInterval(this.watch);
+          const w = this.ws;
+          if (w.readyState == 1 && Date.now() - this.heard > 4500) {
+            const f = w.onclose;
+            w.onclose = w.onmessage = null;
+            try {
+              w.close();
+            } catch {
+            }
+            f();
+          }
+        }, 1e3);
         if (again) {
           this.peers.get(this.me).s = mine.s;
           this.raw({ s: mine.s });
@@ -6122,7 +6176,7 @@ var WsLink = class _WsLink extends Link {
         this.t0 = this.t0 || now2;
         if (seen) this.on("down");
       }
-      if (now2 - this.t0 > 16e3) {
+      if (now2 - this.t0 > 45e3) {
         this.closed = true;
         return this.on("dead", "lost");
       }
@@ -6364,6 +6418,7 @@ var Online = class {
     this.resN = 0;
     this.saw = {};
     this.drv = {};
+    this.gapAt = {};
     this.wait = 0;
     this.lastX = 0;
     this.firstFin = 0;
@@ -6633,7 +6688,9 @@ var Online = class {
     this.fin = {};
     this.firstFin = 0;
     this.adopt = false;
+    this.adoptAt = null;
     this.drv = {};
+    this.gapAt = {};
     this.abN = 0;
     this.abGot = {};
     this.fxN = 0;
@@ -6744,25 +6801,34 @@ var Online = class {
     const o = go.own.find((o2) => o2[0] === id)?.[1], host = id === this.host?.id, mine = go.own.find((o2) => o2[0] === this.link.me)?.[1];
     if (this.link.me === "srv") pk.cars = pk.cars.filter((q) => this.fair(q));
     if (pk.cars.some((c) => c.id === o)) {
+      const quiet = now() - (this.saw[id] ?? now());
+      if (quiet > 1) this.gapAt[o] = [now(), quiet];
       this.saw[id] = now();
       if (r.cars[o] && !r.cars[o].net && !this.mineCar(o)) r.own(r.cars[o], false);
     }
     if (host && this.served) for (const q of pk.cars) this.drv[q.id] = now();
     const ref = !host && this.served && now() - (this.drv[o] ?? -9) < 0.5;
+    let back = false;
+    if (this.adopt && host && pk.cars.some((c) => c.id === mine)) {
+      const t = this.clock();
+      this.adoptAt ??= now();
+      back = t != null && pk.time > t - 0.4 || now() - this.adoptAt > 4;
+      if (back) r.cars[mine].nt = 0;
+    }
     r.receiveAll(pk, (c) => c.id === o && !ref || host && (!go.own.some((w) => w[1] === c.id) || c.id === mine || now() - (this.saw[go.own.find((w) => w[1] === c.id)[0]] || 0) > 1));
     if (host && mine != null && !this.adopt && !r.me.finished) {
       if (pk.cars.some((c) => c.id === mine)) {
         this.taken ??= now();
-        if (now() - this.taken > 1) {
+        if (now() - this.taken > 2) {
           this.taken = null;
           this.adopt = true;
           r.own(r.cars[mine], false);
-          r.receiveAll(pk, (c) => c.id === mine);
         }
       } else this.taken = null;
     }
-    if (this.adopt && host && pk.cars.some((c) => c.id === mine)) {
+    if (back) {
       this.adopt = false;
+      this.adoptAt = null;
       r.own(r.cars[mine], true);
     }
   }
@@ -6771,7 +6837,7 @@ var Online = class {
     const r = this.race, c = r.cars[q.id];
     if (!c || !(q.i < r.t.N)) return false;
     const ahead = (q.laps * r.t.N + q.i) * r.t.ds - c.prog;
-    return ahead < 60 + 100 * clamp(r.time - (c.ntL ?? r.time), 0, 1.5);
+    return ahead < 60 + 90 * clamp(r.time - (c.ntL ?? r.time), 0, 8);
   }
   // ---- car abilities: a player's button is a request, the host decides and tells everyone what happened
   pressed(id, a) {
@@ -6826,7 +6892,7 @@ var Online = class {
         if (this.link.me === "srv" && !c.finished) {
           const R = this.race, len = R.t.len;
           if (c.prog < len * R.laps - 70 || tm < len * R.laps / 95 || tm > R.time + 1) continue;
-          tm = Math.max(tm, R.time - 3);
+          tm = Math.max(tm, R.time - 3 - (now() - (this.gapAt[c.id]?.[0] ?? -9) < 6 ? this.gapAt[c.id][1] : 0));
           if (be < len / 95 || be > tm) be = 0;
         }
         this.race.finishNet(c, tm, be);
