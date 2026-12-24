@@ -13,6 +13,10 @@ jobs:
     steps:
       - env:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          MSG: ${{ github.event.head_commit.message }}
         run: |
           if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK is not set, nothing to do"; exit 0; fi
+          case "$HOOK" in https://api.render.com/deploy/srv-*) echo "The hook is set";; *) echo "The hook is not a Render address"; exit 1;; esac
+          # a commit message with [check hook] only checks, so that running games are not interrupted
+          case "$MSG" in *"[check hook]"*) exit 0;; esac
           curl -fsS --retry 3 -X POST -o /dev/null "$HOOK" && echo "Render is deploying"
