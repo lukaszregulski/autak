@@ -4594,6 +4594,117 @@ var Track = class {
   }
 };
 
+// src/smash.js
+var THING = { crate: { r: 1, slow: 0.03 }, barrel: { r: 0.65, slow: 0.02 }, hay: { r: 1.1, slow: 0.035 }, snowman: { r: 0.95, slow: 0.03 }, pop: { r: 0.8, slow: 0, blast: 7, push: 6.5 } };
+var BACK = 3;
+var LOOK = { egypt: ["crate", "barrel"], frost: ["snowman", "crate"], xmas: ["snowman", "crate"], coast: ["hay", "crate"], gorge: ["hay", "barrel"], china: ["crate", "barrel"], arena: ["barrel", "crate"], huta: ["barrel", "crate"], paris: ["crate", "barrel"], ny: ["barrel", "crate"] };
+var wrap = (d, N2) => d < -N2 / 2 ? d + N2 : d > N2 / 2 ? d - N2 : d;
+var SHAPE = [[[0, -0.75], [0, -0.45], [0, -0.15], [2.9, -0.6], [2.9, -0.3]], [[0, 0.75], [0, 0.45], [0, 0.15], [2.9, 0.6], [2.9, 0.3]], [[0, -0.8], [1, -0.5], [9, 0.8], [10, 0.5]], [[0, -0.3], [0, 0], [0, 0.3], [2.9, -0.15], [2.9, 0.15]]];
+function placeThings(t) {
+  const N2 = t.N, ds = t.ds, W = (i) => (i % N2 + N2) % N2, L = [], kinds = LOOK[t.def.id] || LOOK.arena;
+  if (t.def.things === 0) return L;
+  const R = rng([...t.def.id].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7));
+  const bad = new Uint8Array(N2), no = (i, a, b) => {
+    for (let q = -Math.round(a / ds); q <= Math.round(b / ds); q++) bad[W(i + q)] = 1;
+  };
+  no(0, 70, 230);
+  for (const j of t.jump || []) no(j, 60, 130);
+  for (const T of t.tunnels || []) for (let q = 0, n = W(T.i1 - T.i0); q <= n; q += 4) no(T.i0 + q, 30, 40);
+  for (let i = 0; i < N2; i++) {
+    if (t.tight[i]) no(i, 14, 20);
+    if (t.bridge?.[i] || t.via?.[i]) no(i, 8, 8);
+    if (Math.abs(t.k[i]) > 0.014) no(i, 4, 8);
+  }
+  const want = Math.max(5, Math.round(t.len / 260)), step = N2 / want;
+  let g = 0, last = -1e9;
+  for (let w = 0; w < want; w++) {
+    let at2 = -1;
+    for (let q = 0; q < step * 0.8; q++) {
+      const i = W(Math.round(w * step + step * 0.1) + q);
+      if (!bad[i] && (L.length == 0 || Math.abs(wrap(i - last, N2)) * ds > 90)) {
+        at2 = i;
+        break;
+      }
+    }
+    if (at2 < 0) continue;
+    last = at2;
+    const sh = SHAPE[(g + (R() * 2 | 0)) % SHAPE.length], pop = g % 2 == 0 ? sh.length >> 1 : -1, kind = kinds[g % kinds.length];
+    g++;
+    sh.forEach(([d, l], j) => {
+      const s2 = (at2 + d / ds) % N2, i = s2 | 0, half = Math.min(t.sL[i], t.sR[i]) - 1.4, lat = l * half, p = t.pos(s2, lat);
+      L.push({ k: L.length, kind: j == pop ? "pop" : kind, s: s2, lat, x: p.x, y: p.y, z: p.z, a: Math.atan2(p.tx, p.tz) + R.r(-0.35, 0.35), up: true, t: 0 });
+    });
+  }
+  return L;
+}
+function initThings(race, on = true) {
+  race.things = on ? placeThings(race.t).sort((a, b) => a.s - b.s) : [];
+  race.things.forEach((o, k) => o.k = k);
+}
+function thingsAhead(race, c, far, out) {
+  const T = race.things, n = T.length, t = race.t;
+  if (!n) return 0;
+  const lo = c.s + 3 / t.ds;
+  let a = 0, b = n, m = 0;
+  while (a < b) {
+    const q = a + b >> 1;
+    if (T[q].s < lo) a = q + 1;
+    else b = q;
+  }
+  for (let k = 0; k < n && m < 12; k++) {
+    const o = T[(a + k) % n];
+    let d = (o.s - c.s) * t.ds;
+    if (d < 0) d += t.len;
+    if (d > far) break;
+    if (o.up) out[m++] = o.lat;
+  }
+  return m;
+}
+function stepThings(race, dt) {
+  const T = race.things;
+  if (!T.length) return;
+  const t = race.t, N2 = t.N, ds = t.ds;
+  for (const o of T) if (!o.up) o.t -= dt;
+  if ((race.tick & 15) == 0) {
+    for (const o of T) if (!o.up && o.t <= 0 && !race.cars.some((c) => {
+      if (c.gone) return false;
+      const d = wrap(o.s - c.s, N2) * ds;
+      return d > -6 && d < 45;
+    })) o.up = true;
+  }
+  if (race.state != "race" && race.state != "done") return;
+  for (const c of race.cars) {
+    if (c.gone || c.air && c.y - c.gh > 1.2 || Math.abs(c.speed) < 2) continue;
+    let a = 0, b = T.length;
+    const lo = c.s - 4 / ds;
+    while (a < b) {
+      const m = a + b >> 1;
+      if (T[m].s < lo) a = m + 1;
+      else b = m;
+    }
+    for (; a < T.length && T[a].s < c.s + 4 / ds; a++) {
+      const o = T[a];
+      if (!o.up || Math.abs(o.y - c.y) > 2) continue;
+      const q = THING[o.kind], dx = o.x - c.x, dz = o.z - c.z, sh = Math.sin(c.h), ch = Math.cos(c.h), f = Math.abs(dx * sh + dz * ch) - c.hl, r = Math.abs(-dx * ch + dz * sh) - c.hw;
+      if (Math.hypot(Math.max(0, f), Math.max(0, r)) > q.r) continue;
+      o.up = false;
+      o.t = BACK;
+      race.stats.smashed = (race.stats.smashed || 0) + 1;
+      race.events.push({ t: "smash", id: c.id, k: o.k, kind: o.kind, x: o.x, y: o.y, z: o.z, vx: c.vx, vz: c.vz });
+      if (!c.net && q.slow) {
+        c.vx *= 1 - q.slow;
+        c.vz *= 1 - q.slow;
+      }
+      c.hit = Math.max(c.hit, 0.25);
+      if (q.blast) for (const v of race.cars) {
+        if (v === c || v.gone || v.net || v.air || Math.abs(v.y - o.y) > 2) continue;
+        const x = v.x - o.x, z = v.z - o.z, d = Math.hypot(x, z);
+        if (d < q.blast) race.shoveCar(v, x / (d || 1), z / (d || 1), q.push * (1 - 0.5 * d / q.blast));
+      }
+    }
+  }
+}
+
 // src/abilities.js
 var ABILITY = { bomb: { name: "Baubles", cd: 14, text: "Drops three baubles that burst into confetti and spin rivals round" }, glaze: { name: "Icing", cd: 14, text: "Leaves a strip of slippery icing behind the car" } };
 var KIND = ["bomb", "glaze"];
@@ -4604,7 +4715,7 @@ var ICE = 1.85;
 var IMMUNE = 4;
 var FIRST = 5;
 var PI2 = Math.PI * 2;
-var wrap = (d, N2) => d < -N2 / 2 ? d + N2 : d > N2 / 2 ? d - N2 : d;
+var wrap2 = (d, N2) => d < -N2 / 2 ? d + N2 : d > N2 / 2 ? d - N2 : d;
 function initAbilities(race, o, R) {
   race.authority = o.authority !== false;
   race.items = [];
@@ -4697,7 +4808,7 @@ function stepAbilities(race, dt, authority = race.authority) {
         if (!(it.mask & 1 << n)) continue;
         let ready = false;
         for (const c of race.cars) {
-          if (c.id === it.owner || !open(c) || Math.abs(wrap(c.s - it.s, N2)) * t.ds > 14) continue;
+          if (c.id === it.owner || !open(c) || Math.abs(wrap2(c.s - it.s, N2)) * t.ds > 14) continue;
           if (!ready) {
             bauble(race, it, n, p);
             ready = true;
@@ -4715,13 +4826,13 @@ function stepAbilities(race, dt, authority = race.authority) {
     } else {
       const o = race.cars[it.owner], n = it.lats.length;
       if (!it.shut) {
-        const d = wrap(o.s - (o.hl + 0.5) / t.ds - it.s, N2) * t.ds;
+        const d = wrap2(o.s - (o.hl + 0.5) / t.ds - it.s, N2) * t.ds;
         if (n >= Z.n || o.gone || o.wrecked || o.finished || o.spinT > 0 || it.age > 4) it.shut = true;
         else if (d >= n * Z.step) it.lats.push(r2(clamp(o.loc.lat, -t.hw + 0.6, t.hw - 0.6)));
       }
       for (const c of race.cars) {
         if (c.id === it.owner || !open(c)) continue;
-        const j = wrap(c.s - it.s, N2) * t.ds / Z.step;
+        const j = wrap2(c.s - it.s, N2) * t.ds / Z.step;
         if (j < -0.2 || j > it.lats.length - 0.8) continue;
         const a = clamp(Math.floor(j), 0, it.lats.length - 1), b = Math.min(a + 1, it.lats.length - 1), lat = it.lats[a] + (it.lats[b] - it.lats[a]) * clamp(j - a);
         const off = c.loc.lat - lat;
@@ -4743,7 +4854,7 @@ function aiAbility(race, c, dt) {
   let w = 0;
   for (const o of race.cars) {
     if (o === c || !open(o)) continue;
-    const d = -wrap(o.s - c.s, t.N) * t.ds;
+    const d = -wrap2(o.s - c.s, t.N) * t.ds;
     if (d < 5 || d > far) continue;
     if (Math.abs(o.loc.lat - c.loc.lat) < 3) w += o.speed >= c.speed - 3 ? 1 : 0.4;
   }
@@ -4831,9 +4942,15 @@ var Car = class {
     this.gvy = 0;
     this.finT = 0;
     this.recent = 0;
+    this.bd = 0;
+    this.bdS = 1;
+    this.brkT = 0;
+    this.shove = 0;
+    this.kickT = 0;
     this.ai = { skill: 0, aggr: 0, fav: 0, off: 0, offS: 0, vlim: 99, react: 0.2, mis: 0, misT: 0, misK: 1, misO: 0, stuckT: 0, revT: 0, revN: 0, badT: 0, nitT: 0, rub: 1, bump: 0, next: 0 };
   }
 };
+var thrOf = (c) => c.throttle > 0.3;
 var Race = class {
   constructor(track, o = {}) {
     const t = this.t = this.track = track, specs = o.cars || [], n = specs.length || 48;
@@ -4903,6 +5020,7 @@ var Race = class {
     for (const c of this.cars) this.snap(c);
     if (!this.nitro) for (const c of this.cars) c.nitro = 0;
     initAbilities(this, o, rng((o.seed ?? 1) ^ 24301));
+    initThings(this, o.things !== false);
     this.profile();
     this.rank();
     this.stats = { passes: 0, maxPen: 0, maxWall: 0, wallHits: 0, carHits: 0, respawns: 0 };
@@ -5047,6 +5165,7 @@ var Race = class {
       }
     }
     stepAbilities(this, dt);
+    stepThings(this, dt);
     this.collide(dt);
     for (const c of cars) if (!c.gone && !c.net) {
       this.walls(c, dt);
@@ -5161,7 +5280,7 @@ var Race = class {
     const latA = Math.abs(L.lat), verge = latA + c.hw > t.hw, curb = !verge && latA + c.hw > t.hw - 1.1 && (L.lat > 0 ? t.curbR[c.i] : t.curbL[c.i]) > 0.3;
     let mu = this.muAt(L.sf, this.env.wet, this.env.snow);
     if (verge) mu *= 0.84;
-    mu *= gripOf(c);
+    mu *= gripOf(c) * (c.shove > 0 ? 0.35 : 1);
     c.mu += (mu - c.mu) * Math.min(1, dt * 10);
     mu = c.mu;
     c.rough = (verge ? 0.7 : curb ? 0.45 : L.sf == 1 ? 0.35 : 0) * clamp(au / 25);
@@ -5175,6 +5294,15 @@ var Race = class {
       c.nitro = Math.min(1, c.nitro + dt * (0.017 + (c.slip > 0.25 && u > 12 ? 0.17 * Math.min(1, c.slip * 1.6) : 0) + (u > 25 ? c.draft * 0.11 : 0)));
     }
     c.boost = boost;
+    {
+      const s2 = Math.sign(c.st), on = !isAI && !air && u > (c.bd > 0 ? 9 : 13) && !(c.spinT > 0);
+      c.brkT = c.brake > 0.25 ? 0.3 : c.brkT - dt;
+      if (on && c.brkT > 0 && Math.abs(c.st) > 0.4 && (c.bd <= 0 || s2 == c.bdS)) {
+        c.bdS = s2;
+        c.bd = Math.min(1, c.bd + dt * 5);
+      } else c.bd = Math.max(0, c.bd - dt * (on && thrOf(c) && c.st * c.bdS > 0.3 ? lerp(2.6, 0.8, clamp((mu - 0.6) * 4)) : 4));
+    }
+    const bd = c.bd;
     if (!air) {
       const load = clamp(1 - gap * 3, 0.35, 1), G2 = GRIP * c.grip * mu * load * (1 - 0.06 * dm) * (isAI ? this.D.grip : 1.12);
       let vt = c.vtop * (1 - 0.1 * dm) * (boost ? 1.13 : 1) * (1 + 0.075 * c.draft), A = c.acc * 0.78 * (1 - 0.15 * dm) * (boost ? 1.55 : 1);
@@ -5202,7 +5330,7 @@ var Race = class {
         }
       } else a -= clamp(u, -1, 1) * (1.6 + au * 0.045);
       if (c.brake > 0) {
-        if (u > 0.8) a -= BRAKE * mu * c.brake * load * c.grip;
+        if (u > 0.8) a -= BRAKE * mu * c.brake * load * c.grip * (1 - 0.6 * bd);
         else if (thr < 0.1) a -= u > -13 ? 7.5 * c.brake * mu : 0;
       }
       if (c.hb) a -= clamp(u, -1, 1) * (isAI ? 7 : 4.2) * mu;
@@ -5213,6 +5341,7 @@ var Race = class {
       let Gl = G2 * Math.sqrt(1 - 0.42 * brk * brk) * (c.hb ? 0.42 : 1) * (ab > 0.16 ? lerp(1, isAI ? 0.86 : 0.97, clamp((ab - 0.16) / 0.3)) : 1);
       if (wheelspin > 0 && u > 6) Gl *= 1 - 0.22 * clamp(wheelspin * 2) * Math.abs(c.st);
       if (!isAI && mu < 0.8 && u > 8) Gl *= 1 - 0.22 * thr * Math.abs(c.st);
+      if (bd > 0) Gl = lerp(Gl, G2 * lerp(0.5, mu < 0.75 ? 1.12 : 1, Math.abs(c.st)), bd);
       const wall = 9.8 * clamp(L.bank, -0.12, 0.12) * (au > 4 ? 1 : 0), al = -clamp(v * 13, -Gl, Gl);
       {
         const q = clamp(Math.abs(al) / Math.max(G2, 1)), f = isAI ? 0.8 : 1;
@@ -5222,14 +5351,15 @@ var Race = class {
       const kl = Math.min(KMAX, GRIP * c.grip * load * lerp(1, mu, isAI ? 0.72 : lerp(0.72, 0.35, thr)) * (c.hb ? 2.1 : isAI ? 1.1 : 1.36 + 0.3 * brk) / Math.max(u * u, 1));
       let yt = -c.st * u * kl;
       const dz = c.hb ? 0.62 : into ? lerp(0.24, 0.4, clamp((mu - 0.45) * 2)) : mu < 0.75 ? 0.22 : 0.13;
-      if (au > 4 && ab > dz && u > 0) yt -= Math.sign(beta) * (ab - dz) * (ab > 0.9 ? 5 : c.hb ? 1.6 : c.st * beta < -0.03 && thr > 0.5 ? 1.9 : 4.4);
+      if (au > 4 && ab > dz && u > 0) yt -= (1 - bd) * Math.sign(beta) * (ab - dz) * (ab > 0.9 ? 5 : c.hb ? 1.6 : c.st * beta < -0.03 && thr > 0.5 ? 1.9 : 4.4);
       if (!isAI && this.assist && au > 12 && !c.hb && ab < 0.3) {
         const al2 = angDiff(Math.atan2(L.tx, L.tz), c.h), q = (1 - Math.min(1, Math.abs(c.st) * 1.6)) * sstep(12, 30, u) * this.assist;
         if (Math.abs(al2) < 0.6) yt += q * (al2 * 1.7 - L.k * u * 0.6);
       }
+      if (bd > 0) yt = lerp(yt, clamp(-al / Math.max(u, 8) + (-c.st * (mu < 0.75 ? 0.42 : 0.5) * sstep(8, 15, u) - beta) * 4.5, -2.4, 2.4), bd);
       const wild = Math.abs(c.yaw) > 2.6 || ab > 0.95;
       c.yaw += (yt - c.yaw) * Math.min(1, dt * (wild ? 3.2 : lerp(6, 11, mu)));
-      if (ab > 0.12 && thr > 0.3 && ab < 1.1) a += Math.abs(al) * Math.sin(ab) * (isAI ? 0.5 : 0.4);
+      if (ab > 0.12 && (thr > 0.3 || bd > 0.5) && ab < 1.1) a += Math.abs(al) * Math.sin(ab) * (isAI ? 0.5 : 0.4 + 0.35 * bd);
       c.vx += (sh * a - ch * al) * dt;
       c.vz += (ch * a + sh * al) * dt;
       c.vx -= L.tz * wall * dt;
@@ -5318,6 +5448,8 @@ var Race = class {
     c.lap = clamp(c.laps + 1, 1, this.laps);
     c.scrape *= 1 - 8 * dt;
     c.evT -= dt;
+    c.shove -= dt;
+    c.kickT -= dt;
     c.hit *= 1 - 5 * dt;
     c.recent = Math.max(0, c.recent - dt * 0.05);
     if (!c.finished) c.time = this.time;
@@ -5697,6 +5829,7 @@ var Race = class {
     }
     const rax = px - A.x, raz = pz - A.z, rbx = px - B2.x, rbz = pz - B2.z;
     const vx = B2.vx + B2.yaw * rbz - A.vx - A.yaw * raz, vz = B2.vz - B2.yaw * rbx - A.vz + A.yaw * rax, vn = vx * nx + vz * nz;
+    if (it == 0 && vn < 0) this.sideHit(A, B2, nx, nz, -vn);
     const wt = A.im + B2.im, cor = Math.max(0, pen - 0.015) * (it == 0 ? 0.55 : 0.35) / wt;
     A.x -= nx * cor * A.im;
     A.z -= nz * cor * A.im;
@@ -5727,6 +5860,28 @@ var Race = class {
         this.events.push({ t: "hit", a: A.id, b: B2.id, x: px, y: (A.y + B2.y) / 2 + 0.5, z: pz, nx, nz, imp });
       }
     }
+  }
+  /** a push that the tyres cannot stop at once: direction (nx,nz), speed in m/s */
+  shoveCar(c, nx, nz, v) {
+    if (c.net || c.finished || c.wrecked) return;
+    const L = c.loc, side = nx * -L.tz + nz * L.tx;
+    c.vx += -L.tz * side * v;
+    c.vz += L.tx * side * v;
+    c.shove = Math.max(c.shove, 0.28);
+  }
+  // across the road only: nobody is pushed ahead
+  /** a car leaning on or swinging into another one's side sends it across the road */
+  sideHit(A, B2, nx, nz, imp) {
+    const a = A.vx * nx + A.vz * nz, b = -(B2.vx * nx + B2.vz * nz), L = A.loc, w = Math.abs(nx * -L.tz + nz * L.tx);
+    if (imp < 0.9 || w < 0.75) return;
+    const P2 = a >= b ? A : B2, V = P2 === A ? B2 : A, s2 = P2 === A ? 1 : -1;
+    if (V.kickT > 0 || P2.kickT > 0 || V.speed < 8) return;
+    V.kickT = 0.7;
+    P2.kickT = 0.35;
+    const k = (P2.human ? 1 : V.human ? 0.55 : 0.6) * clamp(P2.mass / V.mass, 0.8, 1.35);
+    this.shoveCar(V, nx * s2, nz * s2, Math.min(6.5, (2.2 + imp * 1.1) * k));
+    this.stats.sideHits = (this.stats.sideHits || 0) + 1;
+    this.events.push({ t: "side", id: P2.id, to: V.id, imp });
   }
   hurt(c, dv, k) {
     c.hit = Math.max(c.hit, clamp(dv / 10));
@@ -5924,12 +6079,14 @@ var Race = class {
       a.ramC = R.r(5, 11) * (1.5 - a.aggr);
       break;
     }
+    const th = c.id % 3 ? thingsAhead(this, c, 8 + u * 1.1, this.thA || (this.thA = [])) : 0;
     const base = c.loc.lat, cur = clamp(a.off + line, -lim, lim);
     let bc = 1e9, bl = pl;
     const tight = sstep(8e-3, 0.03, Math.abs(t.k[iL]));
     for (let k = -1; k < 9; k++) {
       const x = k < 0 ? pl : lo + (hi - lo) * k / 8;
       let w = (isl && Math.abs(x) < isl ? 30 : 0) + (isl && x * c.loc.lat < 0 && Math.abs(c.loc.lat) > isl * 0.6 ? 12 : 0) + Math.abs(x - pl) * lerp(0.32, 0.6, tight) + Math.abs(x - base) * 0.12 + Math.abs(x - cur) * 0.28;
+      for (let q = 0; q < th; q++) w += 1.6 * sstep(1.9, 1.1, Math.abs(x - this.thA[q]));
       for (let q = 0; q < m; q++) {
         const o = NB[q], d = o._d, ol = o.loc.lat + clamp((o.vx * -o.loc.tz + o.vz * o.loc.tx) * 0.35, -2, 2), sep = (c.wid + o.wid) / 2, ov = sstep(sep + 1, sep + 0.05, Math.abs(x - ol)), cs = u - o.speed;
         const L = (c.len + o.len) / 2;
