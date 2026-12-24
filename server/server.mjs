@@ -4679,6 +4679,7 @@ function loadAbilities(race, d) {
 }
 
 // src/sim.js
+var LIMIT = 60;
 var SUB = 1 / 120;
 var GRIP = 27;
 var BRAKE = 19;
@@ -4752,7 +4753,7 @@ var Race = class {
     this.n = n;
     this.tick = 0;
     this.finCount = 0;
-    this.doneT = 0;
+    this.limit = Infinity;
     const pi = this.player = clamp(o.player ?? n - 1, 0, n - 1) | 0, R = this.R;
     this.cars = [];
     for (let i = 0; i < n; i++) this.cars.push(new Car(i, specs[i] || {}, R));
@@ -4952,8 +4953,7 @@ var Race = class {
     if (this.state == "race") {
       let run = 0;
       for (const c of cars) if (!c.finished && !(c.wrecked && !c.human)) run++;
-      if (this.me.finished) this.doneT += dt;
-      if (!run || this.doneT > 120) this.state = "done";
+      if (!run || this.time > this.limit) this.state = "done";
     }
   }
   // ---- surface
@@ -5225,9 +5225,10 @@ var Race = class {
         c.lastLap = c.lapT;
         c.best = c.best ? Math.min(c.best, c.lapT) : c.lapT;
         c.lapT = 0;
-        if (c.laps >= this.laps && !(c.wrecked && !c.human)) {
+        if (c.laps >= this.laps && this.time <= this.limit && !(c.wrecked && !c.human)) {
           c.finished = true;
           c.time = c.finT = this.time;
+          this.limit = Math.min(this.limit, this.time + LIMIT);
           c.place = ++this.finCount;
           this.events.push({ t: "lap", id: c.id }, { t: "finish", id: c.id, place: c.place });
           if (c.human) {
@@ -5316,7 +5317,7 @@ var Race = class {
   /** p: one car from unpackCars, t: race time it was sent at */
   receive(c, p, t) {
     if (c.nt && t < c.nt && t > c.nt - 2) return;
-    const N2 = this.t.N, late = clamp(this.time - t, 0, 1.2), age = Math.min(late, 0.25), h = p.h + p.yaw * age, a = p.yaw * age, m = a * 0.5, rot = (q, x2, z2) => [x2 * Math.cos(q) + z2 * Math.sin(q), z2 * Math.cos(q) - x2 * Math.sin(q)];
+    const N2 = this.t.N, late = clamp(this.time - t, -0.3, 1.2), age = Math.min(late, 0.25), h = p.h + p.yaw * age, a = p.yaw * age, m = a * 0.5, rot = (q, x2, z2) => [x2 * Math.cos(q) + z2 * Math.sin(q), z2 * Math.cos(q) - x2 * Math.sin(q)];
     if (!(p.i < N2) || p.id !== c.id) return;
     const was = c.wrecked;
     if (p.wrecked && !was) {
@@ -5426,7 +5427,7 @@ var Race = class {
   ghost(c, dt) {
     const L = c.loc, age = this.time - (c.ntL || 0), off = Math.hypot(c.ex || 0, c.ez || 0), sp = Math.hypot(c.vx, c.vz);
     let k = Math.min(1, dt * 9);
-    if (age > 0.15 && !c.air) {
+    if (age > 0.25 && !c.air) {
       c.yaw = 0;
       this.coast(c, dt);
       if (age > 5) {
@@ -5505,6 +5506,7 @@ var Race = class {
     if (c.finished || !(time > 0)) return;
     c.finished = true;
     c.time = c.finT = time;
+    this.limit = Math.min(this.limit, time + LIMIT);
     c.best = best || 0;
     c.wrecked = false;
     c.gone = false;
@@ -5898,7 +5900,7 @@ var Race = class {
         const left = Math.max(0, len - c.prog), avg = clamp(Math.max(0, c.prog + 45) / Math.max(8, now2), 18, 60);
         time = now2 + left / avg;
       }
-      return { id, name: c.name, place: 0, time: dnf ? null : time, est, dnf, best: c.best || null, lap: c.lap, player: c.isPlayer };
+      return { id, name: c.name, place: 0, time: dnf ? null : time, est, dnf, late: est && now2 > this.limit, best: c.best || null, lap: c.lap, player: c.isPlayer };
     });
     r.sort((a, b) => a.dnf - b.dnf || (a.dnf ? 0 : a.time - b.time));
     r.forEach((e, i) => e.place = i + 1);
@@ -6098,7 +6100,7 @@ var WsLink = class _WsLink extends Link {
     this.ws = ws;
     let seen = false;
     const to = setTimeout(() => ws.close(), this.wake && !this.me ? 3e4 : 8e3);
-    ws.onopen = () => ws.send(JSON.stringify({ j: code, k: this.key, ...this.me ? { r: 1 } : {} }));
+    ws.onopen = () => ws.send(JSON.stringify({ j: code, k: this.key, v: 2, ...this.me ? { r: 1 } : {} }));
     ws.onmessage = (e) => {
       this.heard = Date.now();
       let m;
@@ -6151,6 +6153,13 @@ var WsLink = class _WsLink extends Link {
           this.on("up");
           for (const p of this.peers.values()) if (p.id !== this.me) this.on(old.has(p.id) ? "state" : "join", p.id, p.s);
         } else ok(this);
+        return;
+      }
+      if (m.b) {
+        for (const [id, x] of m.b) if (id !== this.me && this.peers.has(id)) {
+          this.apply(id, { x });
+          this.on("state", id, { x });
+        }
         return;
       }
       if (m.l) {
@@ -6301,9 +6310,8 @@ var ways = () => found || (found = (async () => {
 })());
 
 // src/tournament.js
-var POINTS = [25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 var TKEY = "autak.tour";
-var pointsFor = (place, out) => out ? 0 : POINTS[place - 1] || 0;
+var pointsFor = (place, cars) => Math.max(0, cars + 1 - place);
 var Tournament = class _Tournament {
   /** cfg: {maps:[id..],car,rivals:[car..],laps,weather,difficulty,grid,count,damage,seed} */
   constructor(cfg, results = []) {
@@ -6346,11 +6354,11 @@ var Tournament = class _Tournament {
     for (let i = 0; i < n; i++) for (const r of this.results[i]) {
       const e = m.get(r.car);
       if (!e) continue;
-      const p = pointsFor(r.place, r.out);
+      const p = pointsFor(r.place, this.results[i].length);
       e.total += p;
       if (i == n - 1) e.gain = p;
       if (r.place == 1 && !r.out) e.wins++;
-      e.places[i] = r.out ? 1e3 : r.place;
+      e.places[i] = r.place;
     }
     const back = (a, b) => {
       for (let i = n - 1; i >= 0; i--) {
@@ -6685,6 +6693,8 @@ var Online = class {
   // ---- everyone: load, wait for the others, race
   begin(go) {
     this.race = null;
+    this.warm = null;
+    this.pings = [];
     this.fin = {};
     this.firstFin = 0;
     this.adopt = false;
@@ -6714,6 +6724,8 @@ var Online = class {
     const go = this.go;
     if (!this.on || !go) return false;
     this.race = race;
+    this.stepAt = 0;
+    this.inbox = [];
     race.state = "grid";
     race.authority = this.isHost;
     race.onAbility = () => {
@@ -6723,9 +6735,10 @@ var Online = class {
     race.onEffect = (e) => {
       if (this.isHost) this.fx.push([++this.fxN, now(), e]);
     };
-    this.link.set({ ld: go.n });
+    const s2 = this.host.s, late = Array.isArray(s2.t0) && s2.t0[0] === go.n;
+    this.warm = this.link.me === "srv" || late ? null : { at: now(), last: 0, gaps: [] };
+    if (!this.warm) this.link.set({ ld: go.n });
     this.assign();
-    const s2 = this.host.s;
     if (Array.isArray(s2.t0) && s2.t0[0] === go.n && !this.isHost) this.adopt = true;
     for (const p of this.link.peers.values()) if (p.id !== this.link.me) {
       if (p.s.f) this.finishes(p.id, p.s.f);
@@ -6738,7 +6751,7 @@ var Online = class {
   tryStart() {
     const go = this.go;
     if (!this.isHost || !go || !this.race || this.host.s.t0?.[0] === go.n) return;
-    const late = now() - this.wait > 75, all = go.own.every((o) => {
+    const late = now() - this.wait > 120, all = go.own.every((o) => {
       const p = this.link.peers.get(o[0]);
       return !p || p.s.ld === go.n;
     });
@@ -6815,7 +6828,9 @@ var Online = class {
       back = t != null && pk.time > t - 0.4 || now() - this.adoptAt > 4;
       if (back) r.cars[mine].nt = 0;
     }
-    r.receiveAll(pk, (c) => c.id === o && !ref || host && (!go.own.some((w) => w[1] === c.id) || c.id === mine || now() - (this.saw[go.own.find((w) => w[1] === c.id)[0]] || 0) > 1));
+    const keep = (c) => c.id === o && !ref || host && (!go.own.some((w) => w[1] === c.id) || c.id === mine || now() - (this.saw[go.own.find((w) => w[1] === c.id)[0]] || 0) > 1);
+    if (this.stepAt && this.link.me !== "srv" && !pk.cars.some((c) => c.id === mine) && this.inbox.length < 200) this.inbox.push([r, pk, keep]);
+    else r.receiveAll(pk, keep);
     if (host && mine != null && !this.adopt && !r.me.finished) {
       if (pk.cars.some((c) => c.id === mine)) {
         this.taken ??= now();
@@ -6891,7 +6906,7 @@ var Online = class {
         let tm = u36(t), be = u36(b);
         if (this.link.me === "srv" && !c.finished) {
           const R = this.race, len = R.t.len;
-          if (c.prog < len * R.laps - 70 || tm < len * R.laps / 95 || tm > R.time + 1) continue;
+          if (c.prog < len * R.laps - 70 || tm < len * R.laps / 95 || tm > R.time + 1 || tm > R.limit) continue;
           tm = Math.max(tm, R.time - 3 - (now() - (this.gapAt[c.id]?.[0] ?? -9) < 6 ? this.gapAt[c.id][1] : 0));
           if (be < len / 95 || be > tm) be = 0;
         }
@@ -6907,7 +6922,7 @@ var Online = class {
       if (c.finished || !c.net) continue;
       const f = this.link.peers.get(o[0])?.s.f;
       if (f) this.finishes(o[0], f);
-      if (!c.finished && c.laps >= r.laps) {
+      if (!c.finished && c.laps >= r.laps && (c.seen ?? r.time) <= r.limit) {
         c.seen ??= r.time;
         if (r.time - c.seen > 2) r.finishNet(c, c.seen, 0);
       }
@@ -6924,10 +6939,9 @@ var Online = class {
     const r = this.race, go = this.go;
     if (!this.isHost || !r || this.host.s.ph != "race" || r.state == "grid" || r.state == "count") return;
     const hum = go.own.filter((o) => this.link.peers.has(o[0])).map((o) => r.cars[o[1]]), done = hum.filter((c) => c.finished).length;
-    if (done && !this.firstFin) this.firstFin = now();
-    if (hum.length && done === hum.length && now() - (this.lastFin || (this.lastFin = now())) > 2.5 || this.firstFin && now() - this.firstFin > 90) {
+    if (hum.length && done === hum.length && now() - (this.lastFin || (this.lastFin = now())) > 2.5 || r.time > r.limit + 2.5) {
       this.lastFin = 0;
-      this.link.set({ res: { n: go.n, r: r.finalResults().map((e) => [e.id.toString(36), b36(e.dnf ? 0 : e.time), b36(e.best || 0), e.dnf ? 1 : 0].join(".")).join(";") }, ph: "res", x: null });
+      this.link.set({ res: { n: go.n, r: r.finalResults().map((e) => [e.id.toString(36), b36(e.dnf || e.late ? 0 : e.time), b36(e.best || 0), e.dnf ? 1 : e.late ? 2 : 0].join(".")).join(";") }, ph: "res", x: null });
       this.follow(this.host.s);
     } else if (done < hum.length) this.lastFin = 0;
   }
@@ -6937,7 +6951,7 @@ var Online = class {
     this.lastRes = res;
     const seen = /* @__PURE__ */ new Set(), rows = String(res.r).split(";").map((e) => {
       const [k, t, b, d] = e.split(".");
-      return { id: parseInt(k, 36), time: u36(t), best: u36(b), dnf: d == "1" };
+      return { id: parseInt(k, 36), time: u36(t), best: u36(b), dnf: d == "1", late: d == "2" };
     }).filter((e) => e.id >= 0 && e.id < go.ids.length && !seen.has(e.id) && seen.add(e.id));
     rows.forEach((e, i) => e.place = i + 1);
     if (this.T) {
@@ -6958,13 +6972,27 @@ var Online = class {
     return r ? this.go.own.filter((o) => this.link.peers.has(o[0]) && !r.cars[o[1]].finished).map((o) => o[2]) : [];
   }
   // ---- every frame of the race: returns the simulation time step to use
+  /** moves the race on to the time everybody shares. A slow machine that draws 5 pictures a second gets several simulation steps for each, so its cars
+   *  drive as fast as everyone else's; only after standing still for more than a second and a half does it lose the rest */
+  advance(dt, input, env) {
+    const r = this.race, t = now(), real = this.stepAt ? t - this.stepAt : dt;
+    this.stepAt = t;
+    if (!r) return 0;
+    let s2 = this.frame(Math.max(dt, Math.min(real, 1.5)));
+    const all = s2;
+    for (; s2 > 1e-4 && this.race === r; s2 -= 0.1) r.step(Math.min(s2, 0.1), input, env);
+    for (const [q, pk, keep] of this.inbox.splice(0)) if (q === this.race) q.receiveAll(pk, keep);
+    return all;
+  }
   frame(dt) {
     const r = this.race;
     if (!this.racing) return dt;
+    if (this.warm) this.warmUp();
     const t = this.clock();
     this.assign();
     if (t == null) return 0;
     if (t < 0) {
+      this.stepAt = 0;
       if (r.state == "grid") r.step(0, {}, null);
       if (r.state == "count") r.countdown = Math.min(3.0001, -t);
       return t < -3 ? 0 : dt;
@@ -6983,7 +7011,7 @@ var Online = class {
       r.time = Math.max(0, t - dt);
       return dt;
     }
-    return clamp(dt + clamp(d, -dt * 0.12, dt * 0.12), 0, 0.1);
+    return dt + clamp(d, -dt * 0.12, dt * 0.12);
   }
   after() {
     const r = this.race;
@@ -7002,6 +7030,35 @@ var Online = class {
     this.publishFin();
     this.judge();
   }
+  /** the race waits until this machine draws evenly (the first pictures of a map are slow) and knows the common clock */
+  warmUp() {
+    const w = this.warm, t = now();
+    if (w.last) w.gaps.push(t - w.last);
+    w.last = t;
+    if (w.gaps.length > 12) w.gaps.shift();
+    const l = [...w.gaps].sort((a, b) => a - b), even = l.length == 12 && l[11] < Math.max(0.07, l[6] * 2.2), timed = this.isHost || this.pings.length > 2;
+    if (!this.isHost && (this.pingV == null || t - this.pingT > 1.5)) this.ping();
+    if (t - w.at > 1 && even && timed || t - w.at > 15) {
+      this.warm = null;
+      this.link.set({ ld: this.go.n });
+      this.tryStart();
+    }
+  }
+  /** who the start is waiting for */
+  waitText() {
+    const go = this.go;
+    if (this.warm) return "Getting ready";
+    const l = go.own.filter((o) => {
+      const p = this.link.peers.get(o[0]);
+      return p && p.id !== this.link.me && p.s.ld !== go.n;
+    }).map((o) => o[2]);
+    return l.length ? "Waiting for " + l.slice(0, 3).join(", ") + (l.length > 3 ? ` and ${l.length - 3} more` : "") : "Get ready";
+  }
+  ping() {
+    this.pingT = now();
+    this.pingV = +(this.pingT % 1e5).toFixed(3);
+    this.link.set({ q: this.pingV });
+  }
   // once a second: measure the clock, watch for silent players
   beat() {
     if (!this.on) return;
@@ -7010,9 +7067,7 @@ var Online = class {
       this.lastOpt = s2.opt || this.lastOpt;
       if (s2.t0) this.lastT0 = s2.t0;
       if (s2.tr) this.lastTr = s2.tr;
-      this.pingT = now();
-      this.pingV = +(this.pingT % 1e5).toFixed(3);
-      this.link.set({ q: this.pingV });
+      if (!this.warm) this.ping();
       if (!this.hostWas || this.hostWas !== this.host.id) {
         this.hostWas = this.host.id;
         this.pings = [];
@@ -7035,7 +7090,26 @@ var trackOf = (id) => {
   }
   return tracks.get(id);
 };
-var TICK = 25;
+var TICK = 50;
+function warmUp() {
+  let k = 0, race = null, stop = false;
+  const go = () => {
+    if (stop) return;
+    if (k < MAPS.length) trackOf(MAPS[k++].id);
+    else {
+      race ??= new Race(trackOf(MAPS[0].id), { laps: 9, cars: Array.from({ length: 24 }, (_, i) => raceSpec(i)), player: 0, referee: true, humans: [], seed: 1 });
+      for (let i = 0; i < 4; i++) race.step(0.05, {}, null);
+      packCars(race.time, race.cars);
+      race.events.length = 0;
+      if (race.time > 25) return;
+    }
+    setTimeout(go, 40).unref?.();
+  };
+  setTimeout(go, 300).unref?.();
+  return () => {
+    stop = true;
+  };
+}
 function referee(room, cast) {
   const me = room.peers.get("srv");
   let n = null, race = null, last = 0, sim = null;
@@ -7060,8 +7134,8 @@ function referee(room, cast) {
       const t = performance.now(), dt = Math.min(0.1, (t - last) / 1e3);
       last = t;
       if (!n.race) return;
-      const w = [...room.peers.values()].find((p) => p.id != "srv" && Array.isArray(p.s.we))?.s.we, env = { wet: clamp(+w?.[0] || 0), snow: clamp(+w?.[1] || 0) }, s2 = n.frame(dt);
-      if (s2 > 0) race.step(s2, {}, env);
+      const w = [...room.peers.values()].find((p) => p.id != "srv" && Array.isArray(p.s.we))?.s.we, env = { wet: clamp(+w?.[0] || 0), snow: clamp(+w?.[1] || 0) };
+      n.advance(dt, {}, env);
       race.events.length = 0;
       n.after();
     } catch (e) {
@@ -7115,7 +7189,7 @@ var ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 var GRACE = 15e3;
 var EMPTY = [6e4, 6e5];
 var ROOMS = 500;
-var LIMIT = 16384;
+var LIMIT2 = 16384;
 var lanAddresses = () => {
   const l = [];
   for (const [name, a] of Object.entries(os.networkInterfaces())) for (const i of a || []) if (i.family == "IPv4" && !i.internal && !i.address.startsWith("169.254")) l.push({ a: i.address, v: /virtual|vmware|vethernet|vbox|docker|wsl|hyper|tailscale|loopback/i.test(name) || /^172\.(1[6-9]|2\d|3[01])/.test(i.address) ? 1 : 0 });
@@ -7129,8 +7203,17 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
     const m = JSON.stringify(o);
     for (const p of r.peers.values()) if (p !== not) send(p.ws, m);
   };
+  const flush = (r) => {
+    clearTimeout(r.bt);
+    r.bt = null;
+    if (!r.box.size) return;
+    const m = JSON.stringify({ b: [...r.box] });
+    r.box.clear();
+    for (const p of r.peers.values()) if (p.v2 && p.ws && p.ws.bufferedAmount <= 4e4) send(p.ws, m);
+  };
   const shut = (r) => {
     clearTimeout(r.t);
+    clearTimeout(r.bt);
     r.ref.close();
     rooms.delete(r.code);
   }, count = (r) => r.peers.size - 1;
@@ -7151,11 +7234,16 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
     do {
       c = Array.from({ length: 4 }, () => ABC[randomInt(ABC.length)]).join("");
     } while (rooms.has(c));
-    const r = { code: c, peers: /* @__PURE__ */ new Map([["srv", { id: "srv", o: 0, s: {}, ws: null }]]), seats: /* @__PURE__ */ new Map(), o: 0 };
+    const r = { code: c, peers: /* @__PURE__ */ new Map([["srv", { id: "srv", o: 0, s: {}, ws: null }]]), seats: /* @__PURE__ */ new Map(), o: 0, box: /* @__PURE__ */ new Map(), bt: null };
     rooms.set(c, r);
     r.ref = referee(r, (s2) => {
       const only = "x" in s2 && Object.keys(s2).length == 1, m = JSON.stringify({ p: "srv", s: s2 });
-      for (const p of r.peers.values()) if (p.ws && !(only && p.ws.bufferedAmount > 4e4)) send(p.ws, m);
+      if (!only) r.box.delete("srv");
+      for (const p of r.peers.values()) if (p.ws && !(only && (p.v2 || p.ws.bufferedAmount > 4e4))) send(p.ws, m);
+      if (only) {
+        r.box.set("srv", s2.x);
+        flush(r);
+      }
     });
     return r;
   };
@@ -7175,7 +7263,7 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
     s2.writeHead(404);
     s2.end();
   });
-  const wss = new import_websocket_server.default({ noServer: true, maxPayload: LIMIT, perMessageDeflate: false });
+  const wss = new import_websocket_server.default({ noServer: true, maxPayload: LIMIT2, perMessageDeflate: false });
   srv.on("upgrade", (q, so, h) => {
     if ((q.url || "").split("?")[0] != "/ws") return so.destroy();
     wss.handleUpgrade(q, so, h, (w) => wss.emit("connection", w));
@@ -7231,6 +7319,7 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
           cast(r, { p: me.id, o: me.o, s: {} }, me);
           r.ref.event("join", me.id, {});
         }
+        me.v2 = m.v >= 2;
         room = r;
         clearTimeout(late);
         return send(ws, { w: { id: me.id, key: key2, code: r.code, peers: [...r.peers.values()].map((p) => ({ id: p.id, o: p.o, s: p.s })) } });
@@ -7245,10 +7334,20 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
       const next = Object.assign(/* @__PURE__ */ Object.create(null), me.s);
       for (const k of Object.keys(s2)) if (s2[k] === null) delete next[k];
       else next[k] = s2[k];
-      if (JSON.stringify(next).length > LIMIT) return;
+      if (JSON.stringify(next).length > LIMIT2) return;
       me.s = next;
-      const only = Object.keys(s2).length == 1 && "x" in s2, msg = JSON.stringify({ p: me.id, s: s2 });
-      for (const p of room.peers.values()) if (p !== me && p.ws && !(only && p.ws.bufferedAmount > 4e4)) send(p.ws, msg);
+      const only = Object.keys(s2).length == 1 && "x" in s2;
+      let out = s2;
+      if (!only && room.box.has(me.id)) {
+        if (!("x" in s2)) out = { x: room.box.get(me.id), ...s2 };
+        room.box.delete(me.id);
+      }
+      const msg = JSON.stringify({ p: me.id, s: out });
+      for (const p of room.peers.values()) if (p !== me && p.ws && !(only && (p.v2 || p.ws.bufferedAmount > 4e4))) send(p.ws, msg);
+      if (only) {
+        room.box.set(me.id, s2.x);
+        room.bt ??= setTimeout(flush, 55, room);
+      }
       room.ref.event("state", me.id, s2);
     });
     ws.on("close", () => {
@@ -7259,7 +7358,7 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
       }
     });
   });
-  const beat = setInterval(() => {
+  const cold = warmUp(), beat = setInterval(() => {
     for (const w of wss.clients) {
       if (!w.alive) {
         w.terminate();
@@ -7273,6 +7372,7 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
     let p = port, k = 0;
     const go = () => srv.listen(p);
     srv.on("listening", () => ok({ port: srv.address().port, rooms, clients: wss.clients, close() {
+      cold();
       clearInterval(beat);
       for (const r of [...rooms.values()]) {
         for (const q of r.peers.values()) clearTimeout(q.t);
