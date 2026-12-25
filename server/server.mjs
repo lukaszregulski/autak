@@ -3662,7 +3662,7 @@ var require_websocket_server = __commonJS({
         socket.on("error", socketOnError);
         const key2 = req.headers["sec-websocket-key"];
         const upgrade = req.headers.upgrade;
-        const version = req.headers["sec-websocket-version"];
+        const version2 = req.headers["sec-websocket-version"];
         if (req.method !== "GET") {
           const message = "Invalid HTTP method";
           abortHandshakeOrEmitwsClientError(this, req, socket, 405, message, {
@@ -3680,7 +3680,7 @@ var require_websocket_server = __commonJS({
           abortHandshakeOrEmitwsClientError(this, req, socket, 400, message);
           return;
         }
-        if (version !== "13" && version !== "8") {
+        if (version2 !== "13" && version2 !== "8") {
           const message = "Missing or invalid Sec-WebSocket-Version header";
           abortHandshakeOrEmitwsClientError(this, req, socket, 400, message, {
             "Sec-WebSocket-Version": "13, 8"
@@ -3724,7 +3724,7 @@ var require_websocket_server = __commonJS({
         }
         if (this.options.verifyClient) {
           const info = {
-            origin: req.headers[`${version === "8" ? "sec-websocket-origin" : "origin"}`],
+            origin: req.headers[`${version2 === "8" ? "sec-websocket-origin" : "origin"}`],
             secure: !!(req.socket.authorized || req.socket.encrypted),
             req
           };
@@ -17145,6 +17145,8 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
+var version = () => true ? "0.27.0" : "";
+var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
   /** api: {maps:[id],nCars, change() lobby data changed, race(go) load and show this race, lobby() back to the lobby, final(rows,tour) , left(reason), toast(text,kind,sub), standings()} */
@@ -17241,7 +17243,7 @@ var Online = class {
       link = await WsLink.open(`ws://127.0.0.1:${this.lan.port}/ws`, "", on);
     } else throw Error(w.kind == "app" ? "address" : "none");
     this.start0(link);
-    link.set({ nm: cleanName(name), car, ld: 0, ...this.isHost ? { opt: this.fix(opt), ph: "lobby" } : {} });
+    link.set({ nm: cleanName(name), gv: version(), car, ld: 0, ...this.isHost ? { opt: this.fix(opt), ph: "lobby" } : {} });
     this.hosted = this.isHost;
     const h = this.host.s, g = h.go;
     if (!code && this.served) this.change(this.fix(opt));
@@ -17271,6 +17273,18 @@ var Online = class {
     if (!quiet) this.api.left("");
   }
   // ---- options and garage
+  /** the newest version in the room when it is newer than this page, else ''. Tracks and driving can differ then. Copies from before 0.27 send none and are left alone */
+  get newer() {
+    let top = vnum(version()), v = "";
+    if (top && this.on) for (const p of this.link.peers.values()) {
+      const n = vnum(p.s.gv);
+      if (n > top) {
+        top = n;
+        v = p.s.gv;
+      }
+    }
+    return v;
+  }
   setMe(p) {
     this.on && this.link.set(p);
   }
@@ -17951,7 +17965,7 @@ function referee(room, cast) {
     }
   });
   n.start0(link);
-  link.set({ nm: "Server", opt: n.fix({}), ph: "lobby" });
+  link.set({ nm: "Server", gv: version(), opt: n.fix({}), ph: "lobby" });
   n.hosted = true;
   n.timer = setInterval(() => n.beat(), 1e3);
   return { event(k, id, p) {
