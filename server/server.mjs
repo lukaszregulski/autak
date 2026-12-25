@@ -4893,6 +4893,8 @@ function loadAbilities(race, d) {
 
 // src/sim.js
 var LIMIT = 60;
+var STUCK = 4;
+var GUIDE = 2;
 var SUB = 1 / 120;
 var GRIP = 27;
 var BRAKE = 19;
@@ -4900,10 +4902,10 @@ var GRAV = 16;
 var KMAX = 0.16;
 var PI22 = Math.PI * 2;
 var DIFF = [
-  // pace: corner speed factor of the best / worst rival; eng: engine; grip: tyres (a person has 1.12); rb: rubber band; hurt: damage a rival takes from a knock
-  { hi: 0.73, lo: 0.6, eng: 0.875, grip: 1, rbF: 0.11, rbB: 0.03, agg: 0.7, mis: 1.5, dmgK: 0.6, hurt: 1 },
-  { hi: 0.87, lo: 0.72, eng: 0.935, grip: 1, rbF: 0.07, rbB: 0.045, agg: 1, mis: 0.75, dmgK: 0.75, hurt: 1 },
-  { hi: 1, lo: 0.94, eng: 1.12, grip: 1.35, rbF: 0, rbB: 0.03, agg: 0.5, mis: 0.02, dmgK: 0.8, hurt: 0.3 }
+  // pace: corner speed factor of the best / worst rival; eng: engine; grip: tyres (a person has 1.12); turn: how sharply they can steer and brake; rb: rubber band; hurt: damage a rival takes from a knock
+  { hi: 0.73, lo: 0.6, eng: 0.875, grip: 1, turn: 1, rbF: 0.11, rbB: 0.03, agg: 0.7, mis: 1.5, dmgK: 0.6, hurt: 1 },
+  { hi: 0.87, lo: 0.72, eng: 0.935, grip: 1, turn: 1, rbF: 0.07, rbB: 0.045, agg: 1, mis: 0.75, dmgK: 0.75, hurt: 1 },
+  { hi: 1.12, lo: 1.05, eng: 1.17, grip: 1.8, turn: 1.35, rbF: 0, rbB: 0.03, agg: 0.5, mis: 0.02, dmgK: 0.8, hurt: 0.3 }
 ];
 var POSE = ["x", "y", "z", "h", "pitch", "roll", "spin", "steer", "speed", "gh"];
 var NP = POSE.length;
@@ -4973,6 +4975,7 @@ var Race = class {
     this.tick = 0;
     this.finCount = 0;
     this.limit = Infinity;
+    this.left = o.limit === false ? Infinity : LIMIT;
     const pi = this.player = clamp(o.player ?? n - 1, 0, n - 1) | 0, R = this.R;
     this.cars = [];
     for (let i = 0; i < n; i++) this.cars.push(new Car(i, specs[i] || {}, R));
@@ -5204,15 +5207,18 @@ var Race = class {
     const air = new Uint8Array(N2);
     for (const j of t.jump || []) for (let q = -1; q < 34; q++) air[(j + q + N2) % N2] = q < 24 ? 1 : 2;
     this.airZ = air;
+    const hop = new Uint8Array(N2);
+    if (this.D.turn > 1) for (const j of t.jump || []) for (let q = 24; q < 85; q++) hop[(j + q) % N2] = 1;
     for (const [v, k] of [[this.vL, K], [this.vC, C]]) {
       for (let i = 0; i < N2; i++) {
         let m = 1;
         for (let q = -4; q <= 4; q++) m = Math.min(m, this.muT[(i + q + N2) % N2]);
         if (air[i]) m *= air[i] == 1 ? 0.42 : 0.75;
         v[i] = Math.min(95, Math.sqrt(GRIP * 0.97 * m / Math.max(k[i], 8e-4)));
+        if (this.D.turn > 1) v[i] *= 1 - 0.08 * sstep(0.036, 0.058, k[i]);
       }
       for (let r = 0; r < 2; r++) for (let i = N2 - 1; i >= 0; i--) {
-        const b = (i + 1) % N2, B2 = air[i] == 1 ? 1 : (air[i] ? 0.6 : 1) * (15 * this.muT[i] + 9.8 * clamp(t.slope[i], -0.15, 0.15));
+        const b = (i + 1) % N2, B2 = air[i] == 1 ? 1 : (air[i] ? 0.6 : hop[i] ? 0.3 : 1) * (15 * this.muT[i] + 9.8 * clamp(t.slope[i], -0.15, 0.15));
         v[i] = Math.min(v[i], Math.sqrt(v[b] ** 2 + 2 * B2 * t.ds));
       }
     }
@@ -5227,6 +5233,16 @@ var Race = class {
       br = clamp(+n.brake || 0);
       hb = !!n.hb;
       ni = !!n.nitro;
+      if (c.guide > 0 && !hold) {
+        c.guide -= dt;
+        const d = c.draft, ab = c.ability;
+        c.ability = null;
+        this.think(c, dt);
+        c.ability = ab;
+        c.draft = d;
+        this.drive(c, dt);
+        st = lerp(st, c.aiS, clamp(c.guide * 2));
+      }
       if (n.reset && !c.rstHeld && !hold && !c.wrecked && this.time - (c.rstT || -9) > 2) {
         c.rstT = this.time;
         this.respawn(c, 6);
@@ -5330,7 +5346,7 @@ var Race = class {
         }
       } else a -= clamp(u, -1, 1) * (1.6 + au * 0.045);
       if (c.brake > 0) {
-        if (u > 0.8) a -= BRAKE * mu * c.brake * load * c.grip * (1 - 0.6 * bd);
+        if (u > 0.8) a -= BRAKE * mu * c.brake * load * c.grip * (1 - 0.6 * bd) * (isAI ? this.D.turn : 1);
         else if (thr < 0.1) a -= u > -13 ? 7.5 * c.brake * mu : 0;
       }
       if (c.hb) a -= clamp(u, -1, 1) * (isAI ? 7 : 4.2) * mu;
@@ -5348,7 +5364,7 @@ var Race = class {
         if (drv > 0) a -= drv * (1 - Math.sqrt(1 - (isAI ? 0.86 : 0.82) * q * q)) * f;
         if (u > 5) a -= (0.5 + (isAI ? 4.6 : 3.2) * Math.abs(c.st)) * q * q * sstep(8, 24, u) * f;
       }
-      const kl = Math.min(KMAX, GRIP * c.grip * load * lerp(1, mu, isAI ? 0.72 : lerp(0.72, 0.35, thr)) * (c.hb ? 2.1 : isAI ? 1.1 : 1.36 + 0.3 * brk) / Math.max(u * u, 1));
+      const kl = Math.min(KMAX, GRIP * c.grip * load * lerp(1, mu, isAI ? 0.72 : lerp(0.72, 0.35, thr)) * (c.hb ? 2.1 : isAI ? 1.1 * this.D.turn : 1.36 + 0.3 * brk) / Math.max(u * u, 1));
       let yt = -c.st * u * kl;
       const dz = c.hb ? 0.62 : into ? lerp(0.24, 0.4, clamp((mu - 0.45) * 2)) : mu < 0.75 ? 0.22 : 0.13;
       if (au > 4 && ab > dz && u > 0) yt -= (1 - bd) * Math.sign(beta) * (ab - dz) * (ab > 0.9 ? 5 : c.hb ? 1.6 : c.st * beta < -0.03 && thr > 0.5 ? 1.9 : 4.4);
@@ -5462,7 +5478,7 @@ var Race = class {
         if (c.laps >= this.laps && this.time <= this.limit && !(c.wrecked && !c.human)) {
           c.finished = true;
           c.time = c.finT = this.time;
-          this.limit = Math.min(this.limit, this.time + LIMIT);
+          this.limit = Math.min(this.limit, this.time + this.left);
           c.place = ++this.finCount;
           this.events.push({ t: "lap", id: c.id }, { t: "finish", id: c.id, place: c.place });
           if (c.human) {
@@ -5498,6 +5514,7 @@ var Race = class {
       }
     }
     if (c.dmg < 1 && (c.invT -= dt) > 0) c.dmg = Math.min(c.dmg, c.invD);
+    if (c.isPlayer && !c.auto) this.unstick(c, dt);
     if (!(Math.abs(c.x) < 1e5) || !(Math.abs(c.vx) < 1e4) || Math.abs(c.loc.lat) > 30) {
       c.vx = c.vz = 0;
       c.yaw = 0;
@@ -5505,6 +5522,24 @@ var Race = class {
       this.setPose(c, c.i || 0, 0, 5);
       c.tele = true;
     }
+  }
+  /** a person who holds a pedal but stays within 4 m of the same spot is stuck: back on the road without having to know the key for it */
+  unstick(c, dt) {
+    const k = c.stk || (c.stk = { x: c.x, z: c.z, t: 0 });
+    if (c.finished || c.wrecked || Math.hypot(c.x - k.x, c.z - k.z) > 4) {
+      k.x = c.x;
+      k.z = c.z;
+      if (c.finished || c.wrecked || Math.hypot(c.vx, c.vz) > 1) {
+        k.t = 0;
+        return;
+      }
+    }
+    if (c.throttle > 0.3 || c.brake > 0.3) k.t += dt;
+    if (k.t < STUCK) return;
+    k.t = 0;
+    c.rstT = this.time;
+    c.guide = GUIDE;
+    if (this.respawn(c, 6)) this.events.push({ t: "unstuck", id: c.id });
   }
   respawn(c, v = 12) {
     const t = this.t, N2 = t.N;
@@ -5740,7 +5775,7 @@ var Race = class {
     if (c.finished || !(time > 0)) return;
     c.finished = true;
     c.time = c.finT = time;
-    this.limit = Math.min(this.limit, time + LIMIT);
+    this.limit = Math.min(this.limit, time + this.left);
     c.best = best || 0;
     c.wrecked = false;
     c.gone = false;
@@ -6176,7 +6211,7 @@ var Race = class {
     const X = lerp(t.x[i0], t.x[i1], f) + lerp(t.rx[i0], t.rx[i1], f) * tl - c.x, Z2 = lerp(t.z[i0], t.z[i1], f) + lerp(t.rz[i0], t.rz[i1], f) * tl - c.z;
     const dir2 = u > 5 ? lerp(c.h, c.h + angDiff(Math.atan2(c.vx, c.vz), c.h), 0.35) : c.h;
     const e = angDiff(Math.atan2(X, Z2), dir2);
-    const G2 = GRIP * c.grip * c.mu, kl = Math.min(KMAX, G2 * 1.1 / Math.max(u * u, 1));
+    const G2 = GRIP * c.grip * c.mu, kl = Math.min(KMAX, G2 * 1.1 * (c.isPlayer && !c.auto && !c.finished ? 1 : this.D.turn) / Math.max(u * u, 1));
     let k = 2 * Math.sin(clamp(e, -1.5, 1.5)) / Math.hypot(X, Z2);
     c.aiS = clamp(-k / kl, -1, 1);
     if (Math.abs(e) > 1.5) c.aiS = e > 0 ? -1 : 1;
@@ -6752,6 +6787,8 @@ var Online = class {
     this.hosted = false;
     this.field = null;
     this.told = false;
+    clearTimeout(this.rematch);
+    this.rematch = 0;
   }
   get on() {
     return !!this.link && !this.link.closed;
@@ -6897,6 +6934,7 @@ var Online = class {
           if (id === this.leader?.id) {
             if (w.do == "start" && ph == "lobby") this.start();
             else if (w.do == "next" && ph == "res") this.next();
+            else if (w.do == "again") this.again();
             else if (w.do == "lobby" && ph == "res") this.toLobby();
           }
         } else if (ph != "race") this.change(w);
@@ -6945,6 +6983,10 @@ var Online = class {
       this.race = null;
       this.T = null;
       this.api.lobby();
+      if (this.rematch == "room") {
+        this.rematch = 0;
+        this.start();
+      }
     }
   }
   checkGo(g) {
@@ -6970,6 +7012,30 @@ var Online = class {
     if (!this.isHost) return void (this.isLeader && this.wish({ do: "next" }));
     const g = this.go;
     if (this.isHost && g && g.race < g.of) this.run(g.race);
+  }
+  /** rematch: what was just driven once more, straight from the results, so nobody has to build the track again. Everybody who is in the room now takes part */
+  again() {
+    const g = this.go, s2 = this.host?.s;
+    if (!this.on || !g || s2.ph != "res" || g.race < g.of) return;
+    if (!this.isHost) {
+      if (!this.isLeader || this.rematch) return;
+      this.wish({ do: "again" });
+      this.rematch = setTimeout(() => {
+        if (this.on && this.isLeader && this.go === g && this.host.s.ph == "res") {
+          this.rematch = "room";
+          this.toLobby();
+        } else this.rematch = 0;
+      }, 2500);
+      return;
+    }
+    if (!this.plan) {
+      const tr = g.of > 1 ? this.trOpt() : { ...this.opt, maps: [g.map], laps: g.laps, weather: g.weather, difficulty: g.difficulty, damage: g.damage, nitro: g.nitro };
+      if (!tr) return this.toLobby();
+      this.plan = tr;
+    }
+    const pl = this.players();
+    this.field = g.ids.filter((c, k) => !g.own.some((o) => o[1] == k) && !pl.some((p) => p.car == c));
+    this.run(0);
   }
   run(i) {
     const g = this.go;
@@ -7012,6 +7078,8 @@ var Online = class {
   }
   // ---- everyone: load, wait for the others, race
   begin(go) {
+    clearTimeout(this.rematch);
+    this.rematch = 0;
     this.race = null;
     this.warm = null;
     this.pings = [];
