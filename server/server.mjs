@@ -14987,7 +14987,7 @@ var LOOK = { egypt: ["crate", "barrel"], frost: ["snowman", "crate"], xmas: ["sn
 var wrap = (d, N2) => d < -N2 / 2 ? d + N2 : d > N2 / 2 ? d - N2 : d;
 var SHAPE = [[[0, -0.75], [0, -0.45], [0, -0.15], [2.9, -0.6], [2.9, -0.3]], [[0, 0.75], [0, 0.45], [0, 0.15], [2.9, 0.6], [2.9, 0.3]], [[0, -0.8], [1, -0.5], [9, 0.8], [10, 0.5]], [[0, -0.3], [0, 0], [0, 0.3], [2.9, -0.15], [2.9, 0.15]]];
 function placeThings(t) {
-  const N2 = t.N, ds = t.ds, W = (i) => (i % N2 + N2) % N2, L = [], kinds = LOOK[t.def.id] || LOOK.arena;
+  const N2 = t.N, ds = t.ds, W = (i) => (i % N2 + N2) % N2, L = [], kinds = LOOK[t.def.own ? "coast" : t.def.id] || LOOK.arena;
   if (t.def.things === 0) return L;
   const R = rng([...t.def.id].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7));
   const bad = new Uint8Array(N2), no = (i, a, b) => {
@@ -15288,10 +15288,10 @@ var GRAV = 16;
 var KMAX = 0.16;
 var PI22 = Math.PI * 2;
 var DIFF = [
-  // pace: corner speed factor of the best / worst rival; eng: engine; grip: tyres (a person has 1.12); turn: how sharply they can steer and brake; rb: rubber band; hurt: damage a rival takes from a knock
-  { hi: 0.73, lo: 0.6, eng: 0.875, grip: 1, turn: 1, rbF: 0.11, rbB: 0.03, agg: 0.7, mis: 1.5, dmgK: 0.6, hurt: 1 },
-  { hi: 0.87, lo: 0.72, eng: 0.935, grip: 1, turn: 1, rbF: 0.07, rbB: 0.045, agg: 1, mis: 0.75, dmgK: 0.75, hurt: 1 },
-  { hi: 1.12, lo: 1.05, eng: 1.17, grip: 1.8, turn: 1.35, rbF: 0, rbB: 0.03, agg: 0.5, mis: 0.02, dmgK: 0.8, hurt: 0.3 }
+  // pace: corner speed factor of the best / worst rival; eng: engine; grip: tyres (a person has 1.12); turn: how sharply they can steer and brake; rb: rubber band; hurt: damage a rival takes from a knock; wall: speed lost along a wall per m/s that the wall turns a car by, so that leaning on it is slower than braking
+  { hi: 0.73, lo: 0.6, eng: 0.875, grip: 1, turn: 1, rbF: 0.11, rbB: 0.03, agg: 0.7, mis: 1.5, dmgK: 0.6, hurt: 1, wall: 0 },
+  { hi: 0.87, lo: 0.72, eng: 0.935, grip: 1, turn: 1, rbF: 0.07, rbB: 0.045, agg: 1, mis: 0.75, dmgK: 0.75, hurt: 1, wall: 0 },
+  { hi: 1.2, lo: 1.05, eng: 1.17, grip: 2.1, turn: 1.5, rbF: 0, rbB: 0.03, agg: 0.5, mis: 0.02, dmgK: 0.8, hurt: 0.3, wall: 1 }
 ];
 var POSE = ["x", "y", "z", "h", "pitch", "roll", "spin", "steer", "speed", "gh"];
 var NP = POSE.length;
@@ -15560,6 +15560,7 @@ var Race = class {
       this.walls(c, dt);
       this.progress(c, dt);
     }
+    this.watch?.();
     if (this.state == "race") {
       let run = 0;
       for (const c of cars) if (!c.finished && !(c.wrecked && !c.human)) run++;
@@ -16372,6 +16373,11 @@ var Race = class {
       c.vx += ix * c.im;
       c.vz += iz * c.im;
       c.yaw += (pz * ix - px * iz) * c.ii * S;
+      if (this.D.wall) {
+        const vt2 = c.vx * L.tx + c.vz * L.tz, m = Math.min(Math.abs(vt2), this.D.wall * j * c.im) * Math.sign(vt2);
+        c.vx -= L.tx * m;
+        c.vz -= L.tz * m;
+      }
       c.scrape = Math.min(1, Math.max(c.scrape, Math.abs(vt) * 0.03));
       const al = c.speed > 0 ? angDiff(Math.atan2(L.tx, L.tz), c.h) : 0;
       if (c.speed > 6 && Math.abs(al) < 0.7) c.yaw += al * 4 * dt;
@@ -17145,7 +17151,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.27.0" : "";
+var version = () => true ? "0.32.0" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
