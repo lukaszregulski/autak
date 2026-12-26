@@ -1,9 +1,9 @@
 {
- "version": "0.29.0",
+ "version": "0.30.0",
  "files": [
   {
    "name": "index.html",
-   "size": 16169
+   "size": 16509
   },
   {
    "key": "arena.jpg",
@@ -107,8 +107,8 @@
   },
   {
    "key": "game.js",
-   "name": "assets/game.66d245bf0d.js",
-   "size": 1446924
+   "name": "assets/game.1378a16622.js",
+   "size": 1447344
   }
  ]
 }
