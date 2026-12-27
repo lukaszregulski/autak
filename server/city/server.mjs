@@ -48764,6 +48764,7 @@ var U = {
   uRockN: { value: null },
   uFlatN: { value: null },
   uFocus: { value: new Vector3() },
+  uAhead: { value: new Vector3() },
   uXr: { value: 1 },
   uMs: { value: 0 },
   uCloud: { value: 0.4 },
@@ -50549,7 +50550,7 @@ function giant(ctx, env, i) {
   for (let j = 0; j < 12; j++) {
     const a = j / 12 * 6.283 + 0.2;
     if (Math.abs(Math.sin(a) * 24) < w + 2.5) continue;
-    F.col(B2, 0.95, 0, 0, 1).rod([Math.sin(a) * 13, 5, Math.cos(a) * 11], [Math.sin(a) * 25, -1.4, Math.cos(a) * 22], 3, 0.7, 7);
+    F.col(B2, 0.95, 0, 0, 1).rod([Math.sign(Math.sin(a)) * Math.max(Math.abs(Math.sin(a)) * 13, w + 3), 5, Math.cos(a) * 11], [Math.sign(Math.sin(a)) * Math.max(Math.abs(Math.sin(a)) * 25, w + 4), -1.4, Math.cos(a) * 22], 3, 0.7, 7);
   }
   for (let j = 0; j < 46; j++) {
     const u = j / 46, a = j * 2.39996, y = 36 + u * 50, L = (1 - u) * 15 + 3;
@@ -50644,7 +50645,7 @@ var vancouver = {
   skip: (x, z) => Math.abs(x - 60) < 36,
   landmarks(ctx, env) {
     const { R } = env, t = ctx.track;
-    giant(ctx, env, t.near(-330, -200));
+    giant(ctx, env, t.near(-332, -222));
     span(ctx, env, 60, 310, 34);
     span(ctx, env, 60, -250, 34);
     for (let k = 0; k < 12; k++) plane(ctx, env, R.r(140, 460), R.r(-470, -400), R() * 6, R.pick(["#d8a02a", "#c84a3a", "#2f7a8a"]));
@@ -50697,7 +50698,8 @@ var vancouverMap = {
   allConcrete: true,
   water: ["#8fc8c0", "#3f8f9a", "#23607a"],
   paint: { a: "#1f5f46", b: "#eaf0ea", band: "#1f5f46", alt: "#e8a83a", wall: "#b9bcb8" },
-  track: [[-390, 310, 5, 34], [-70, 310, 10, 60], [180, 310, 10, 60], [372, 306, 5.4, 40], [430, 222, 5, 36], [404, 90, 5, 34], [290, 50, 5, 28], [216, -40, 5, 28], [300, -130, 5, 30], [404, -184, 5, 34], [364, -292, 6, 34], [210, -268, 9, 44], [60, -250, 12.6, 60], [-90, -262, 10, 40], [-210, -318, 7.4, 34], [-330, -290, 6.4, 38], [-336, -110, 5.6, 34], [-236, -60, 5.6, 28], [-150, -150, 6.4, 28], [-66, -80, 6, 28], [-100, 50, 5.4, 28], [-220, 60, 5, 28], [-262, 166, 5, 28], [-380, 130, 5, 34], [-446, 220, 5, 34]],
+  track: [[-390, 310, 5, 34], [-70, 310, 10, 60], [180, 310, 10, 60], [372, 306, 5.4, 40], [430, 222, 5, 36], [404, 90, 5, 34], [290, 50, 5, 28], [216, -40, 5, 28], [300, -130, 5, 30], [404, -184, 5, 34], [364, -292, 6, 34], [210, -268, 9, 44], [60, -250, 12.6, 60], [-90, -262, 10, 40], [-210, -346, 7.4, 34], [-330, -334, 6.4, 38], [-336, -66, 5.6, 34], [-236, -14, 5.6, 28], [-150, -150, 6.4, 28], [-66, -80, 6, 28], [-100, 50, 5.4, 28], [-220, 60, 5, 28], [-262, 166, 5, 28], [-380, 130, 5, 34], [-446, 220, 5, 34]],
+  low: [[-331, -250, -335, -128]],
   forks: [[122, 310, 210]],
   jumps: [],
   river: [{ w: 27, pts: [[60, 560, 0], [60, 310], [60, 60], [60, -250], [60, -560]].map((p) => [p[0], p[1], 0, 40]) }],
@@ -50930,6 +50932,7 @@ var Track = class {
       const q = def.tunnel;
       this.tunnels = [{ i0: this.near(...q.from), i1: this.near(...q.to), b: q.b, h: q.h, lead: q.lead, view: q.view }];
     }
+    this.low = (def.low || []).map(([x0, z0, x1, z1, o = {}]) => ({ i0: this.near(x0, z0), i1: this.near(x1, z1), b: o.b || 17, h: o.h || 6.8, lead: o.lead || 24 }));
     for (const d of def.dirt || []) {
       let a = this.near(d[0], d[1]), b = this.near(d[2], d[3]);
       if ((b - a + N3) % N3 > N3 / 2) [a, b] = [b, a];
@@ -51050,6 +51053,11 @@ var Track = class {
   shift(i, s2) {
     return this.fk[i] ? s2 > 0 ? this.fR[i] : this.fL[i] : 0;
   }
+  /** metres from the middle of the road, or of the nearer branch in a fork (never more than from the middle, so the mouth stays road) */
+  fromLane(i, lat) {
+    const a = Math.abs(lat);
+    return this.fk[i] ? Math.min(a, Math.abs(lat - this.fL[i]), Math.abs(lat - this.fR[i])) : a;
+  }
   /** racing line on that branch */
   lineOn(i, s2) {
     return s2 > 0 && this.fk[i] ? this.line[i] + this.fR[i] - this.fL[i] : this.line[i];
@@ -51086,6 +51094,7 @@ var Track = class {
     no(0, 130, 270);
     for (const q of this.forks) no(q.i0, 60, q.n * ds + 50);
     for (const j of this.jump || []) no(j, 60, 110);
+    for (const q of this.low) no(q.i0, 40, (q.i1 - q.i0 + N3) % N3 * ds + 80);
     for (const q of this.tunnels || []) no(q.i0, 70, (q.i1 - q.i0) * ds + (q.view?.len || 0) + 20);
     for (let i = 0; i < N3; i += 2) if (this.bridge[i]) for (let j = 0; j < N3; j += 2) {
       const g = Math.min(W(i - j), W(j - i));
@@ -51275,7 +51284,7 @@ function placeThings(t) {
   };
   no(0, 70, 230);
   for (const j of t.jump || []) no(j, 60, 130);
-  for (const T of t.tunnels || []) for (let q = 0, n = W(T.i1 - T.i0); q <= n; q += 4) no(T.i0 + q, 30, 40);
+  for (const T of [...t.tunnels || [], ...t.low]) for (let q = 0, n = W(T.i1 - T.i0); q <= n; q += 4) no(T.i0 + q, 30, 40);
   for (let i = 0; i < N3; i++) {
     if (t.tight[i]) no(i, 14, 20);
     if (t.bridge?.[i] || t.via?.[i]) no(i, 8, 8);
@@ -51764,7 +51773,7 @@ var Race = class {
     let sh = Math.sin(c.h), ch = Math.cos(c.h), u = c.vx * sh + c.vz * ch, v = -c.vx * ch + c.vz * sh;
     const au = Math.abs(u);
     const gap = c.y - c.gh, air = c.air;
-    const latA = Math.abs(L.lat), verge = latA + c.hw > t.hw, curb = !verge && latA + c.hw > t.hw - 1.1 && (L.lat > 0 ? t.curbR[c.i] : t.curbL[c.i]) > 0.3;
+    const latA = t.fromLane(c.i, L.lat), verge = latA + c.hw > t.hw, curb = !verge && latA + c.hw > t.hw - 1.1 && (L.lat > 0 ? t.curbR[c.i] : t.curbL[c.i]) > 0.3;
     let mu = this.muAt(L.sf, this.env.wet, this.env.snow);
     if (verge) mu *= 0.84;
     mu *= c.shove > 0 ? 0.35 : 1;
@@ -53270,7 +53279,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.46.0" : "";
+var version = () => true ? "0.47.0" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
