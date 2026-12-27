@@ -17151,7 +17151,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.32.0" : "";
+var version = () => true ? "0.33.1" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
@@ -17919,7 +17919,7 @@ function warmUp() {
 }
 function referee(room, cast) {
   const me = room.peers.get("srv");
-  let n = null, race = null, last = 0, sim = null;
+  let n = null, race = null, last = 0, sim = null, held = 0;
   const link = { me: "srv", code: room.code, closed: false, peers: room.peers, get mine() {
     return me.s;
   }, list() {
@@ -17936,7 +17936,23 @@ function referee(room, cast) {
     sim = null;
     race = null;
   };
+  const empty = () => room.peers.size < 2, hold = () => {
+    if (n.race && empty() && !held) held = performance.now();
+    return held > 0;
+  }, resume = () => {
+    if (!held) return;
+    const s2 = (performance.now() - held) / 1e3;
+    held = 0;
+    last = performance.now();
+    if (!n.race) return;
+    n.stepAt = 0;
+    if (n.firstFin) n.firstFin += s2;
+    if (n.wait) n.wait += s2;
+    const t0 = me.s.t0;
+    if (Array.isArray(t0)) link.set({ t0: [t0[0], +(t0[1] + s2).toFixed(3)] });
+  };
   const tick = () => {
+    if (hold()) return;
     try {
       const t = performance.now(), dt = Math.min(0.1, (t - last) / 1e3);
       last = t;
@@ -17964,6 +17980,7 @@ function referee(room, cast) {
     },
     race(go) {
       stop();
+      held = 0;
       race = new Race(trackOf(go.map), { laps: go.laps, cars: go.ids.map(raceSpec), player: 0, referee: true, humans: go.own.map((o) => o[1]), difficulty: go.difficulty, damage: go.damage, nitro: go.nitro, seed: go.seed });
       last = performance.now();
       sim = setInterval(tick, TICK);
@@ -17973,8 +17990,9 @@ function referee(room, cast) {
   n.start0(link);
   link.set({ nm: "Server", gv: version(), opt: n.fix({}), ph: "lobby" });
   n.hosted = true;
-  n.timer = setInterval(() => n.beat(), 1e3);
+  n.timer = setInterval(() => held || n.beat(), 1e3);
   return { event(k, id, p) {
+    if (k == "join") resume();
     try {
       n.event(k, id, p);
     } catch (e) {
