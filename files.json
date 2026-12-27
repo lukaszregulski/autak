@@ -1,19 +1,34 @@
 {
- "version": "0.47.0",
+ "version": "0.48.0",
  "files": [
   {
    "name": "index.html",
-   "size": 16713
+   "size": 17007
+  },
+  {
+   "key": "arabia.jpg",
+   "name": "assets/arabia.542736cb22.jpg",
+   "size": 41006
+  },
+  {
+   "key": "baku.jpg",
+   "name": "assets/baku.5079bd5d9d.jpg",
+   "size": 40979
   },
   {
    "key": "berlin.jpg",
-   "name": "assets/berlin.12c1613de1.jpg",
-   "size": 48601
+   "name": "assets/berlin.c4679bb87f.jpg",
+   "size": 51993
+  },
+  {
+   "key": "buenos.jpg",
+   "name": "assets/buenos.2b9edd0d41.jpg",
+   "size": 58440
   },
   {
    "key": "canyon.jpg",
-   "name": "assets/canyon.db9102470f.jpg",
-   "size": 51035
+   "name": "assets/canyon.864fdcec61.jpg",
+   "size": 50992
   },
   {
    "key": "carpics.webp",
@@ -27,43 +42,43 @@
   },
   {
    "key": "china.jpg",
-   "name": "assets/china.20eea9a141.jpg",
-   "size": 65425
+   "name": "assets/china.8eb11bcbe9.jpg",
+   "size": 66948
   },
   {
    "key": "london.jpg",
-   "name": "assets/london.24e984be31.jpg",
-   "size": 48244
+   "name": "assets/london.3b8eb961aa.jpg",
+   "size": 47209
   },
   {
    "key": "miami.jpg",
-   "name": "assets/miami.0986956793.jpg",
-   "size": 59660
+   "name": "assets/miami.39558701b0.jpg",
+   "size": 59191
   },
   {
    "key": "ny.jpg",
-   "name": "assets/ny.62888c58cf.jpg",
-   "size": 70376
+   "name": "assets/ny.ec55d32ab7.jpg",
+   "size": 70373
   },
   {
    "key": "paris.jpg",
-   "name": "assets/paris.a07faec4e3.jpg",
-   "size": 68419
+   "name": "assets/paris.fe892f7757.jpg",
+   "size": 69089
   },
   {
    "key": "poland.jpg",
-   "name": "assets/poland.67515b2dc3.jpg",
-   "size": 57897
+   "name": "assets/poland.b27311f7d2.jpg",
+   "size": 58054
   },
   {
    "key": "rio.jpg",
-   "name": "assets/rio.279e4ebcd6.jpg",
-   "size": 54640
+   "name": "assets/rio.4a64e6f09f.jpg",
+   "size": 54065
   },
   {
    "key": "rome.jpg",
-   "name": "assets/rome.189c04f058.jpg",
-   "size": 52728
+   "name": "assets/rome.b111d19c6c.jpg",
+   "size": 52786
   },
   {
    "key": "saira-condensed-latin-500-normal.woff2",
@@ -96,14 +111,19 @@
    "size": 14868
   },
   {
+   "key": "scandinavia.jpg",
+   "name": "assets/scandinavia.1fdec2548e.jpg",
+   "size": 58334
+  },
+  {
    "key": "tokyo.jpg",
-   "name": "assets/tokyo.265fc19125.jpg",
-   "size": 55951
+   "name": "assets/tokyo.17fe5162a1.jpg",
+   "size": 54672
   },
   {
    "key": "vancouver.jpg",
-   "name": "assets/vancouver.e2bd922984.jpg",
-   "size": 48738
+   "name": "assets/vancouver.4fa4d74796.jpg",
+   "size": 48236
   },
   {
    "key": "three.js",
@@ -112,8 +132,8 @@
   },
   {
    "key": "game.js",
-   "name": "assets/game.899c351c6b.js",
-   "size": 1379456
+   "name": "assets/game.a388dd5fa2.js",
+   "size": 1465859
   }
  ]
 }
