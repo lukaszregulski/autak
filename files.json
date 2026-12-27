@@ -1,5 +1,5 @@
 {
- "version": "0.41.0",
+ "version": "0.42.1",
  "files": [
   {
    "name": "index.html",
@@ -112,8 +112,8 @@
   },
   {
    "key": "game.js",
-   "name": "assets/game.63d4124518.js",
-   "size": 1339519
+   "name": "assets/game.60d6304862.js",
+   "size": 1349308
   }
  ]
 }
