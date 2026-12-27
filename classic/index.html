@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AUTAK</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e01b24'/%3E%3Cpath d='M8 7h16v12H8z' fill='%23fff'/%3E%3Cpath d='M8 7h4v4H8zM16 7h4v4h-4zM12 11h4v4h-4zM20 11h4v4h-4zM8 15h4v4H8zM16 15h4v4h-4zM8 7h2v19H8z' fill='%23111'/%3E%3C/svg%3E">
+<meta name="claude:search" content="AUTAK is a 3D car racing game. Pick one of 54 cars, choose one of ten tracks and race 11 to 47 computer rivals, seen from above, with crashes, nitro, rain, snow and puddles. Tracks include a coast, a canyon, a snowy pass, a football stadium and a steelworks town. Race one map or a tournament of several, on easy, medium or hard.">
+<style>
+html,body{margin:0;height:100%;background:#0b0d11;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+#boot{position:fixed;inset:0;background:#d3121b;color:#fff;font:800 clamp(90px,20vw,420px)/.8 "Arial Narrow",Impact,sans-serif;display:flex;align-items:flex-end;padding:0 0 9vh 5vw;transform-origin:0 100%}
+#boot b{transform:skewX(-9deg)}
+#notice{position:fixed;inset:0;z-index:20;background:#0b0d11;color:#fff;font:500 20px/1.45 Saira,"Arial Narrow",Arial,sans-serif;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;padding:5vh 8vw;overflow:auto}
+#notice h1,#notice p{margin:0;max-width:34em}#notice h1{font-size:44px;line-height:1.05;font-weight:800}
+#notice button{font:inherit;font-weight:800;font-size:24px;color:#fff;background:#d3121b;border:0;padding:12px 28px;cursor:pointer}#notice button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="ui"></div>
+<div id="boot"><b>AUTAK</b></div>
+<script type="text/plain" id="third-party">
+AUTAK uses the following third-party work.
+
+=== three.js (3D library) https://threejs.org ===
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+=== Saira Condensed (typeface) https://github.com/Omnibus-Type/Saira ===
+Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". SairaCondensed-ExtraLight.ttf: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". SairaCondensed-Light.ttf: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". SairaCondensed-Regular.ttf: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". SairaCondensed-Medium.ttf: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". SairaCondensed-SemiBold.ttf: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". SairaCondensed-Bold.ttf: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". SairaCondensed-ExtraBold.ttf: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira". SairaCondensed-Black.ttf: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+=== qrcode-generator (QR codes) https://github.com/kazuhikoarase/qrcode-generator ===
+The MIT License
+
+Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+=== ws (WebSocket server, in the Windows app and the game server) https://github.com/websockets/ws ===
+The MIT License
+
+Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
+Copyright (c) 2013 Arnout Kazemier and contributors
+Copyright (c) 2016 Luigi Pinca and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+</script>
+<script type="application/json" id="files">{"version":"0.32.0","files":[{"key":"arena.jpg","name":"assets/arena.1cd0d19052.jpg","size":99565},{"key":"carpics.webp","name":"assets/carpics.4f727095be.webp","size":527668},{"key":"cars.bin","name":"assets/cars.fdc10fa9a0.bin","size":5117939},{"key":"china.jpg","name":"assets/china.5311aaa696.jpg","size":72207},{"key":"coast.jpg","name":"assets/coast.d6c150eb99.jpg","size":84114},{"key":"egypt.jpg","name":"assets/egypt.80787931ef.jpg","size":50445},{"key":"frost.jpg","name":"assets/frost.3884b166a8.jpg","size":46712},{"key":"gorge.jpg","name":"assets/gorge.49e1d16c1f.jpg","size":77010},{"key":"huta.jpg","name":"assets/huta.9417194a2e.jpg","size":69130},{"key":"ny.jpg","name":"assets/ny.1a4ad73c35.jpg","size":79815},{"key":"paris.jpg","name":"assets/paris.0752f234eb.jpg","size":70166},{"key":"saira-condensed-latin-500-normal.woff2","name":"assets/saira-condensed-latin-500-normal.22c6c5bf5a.woff2","size":18044},{"key":"saira-condensed-latin-600-normal.woff2","name":"assets/saira-condensed-latin-600-normal.d20f5b8d2d.woff2","size":17980},{"key":"saira-condensed-latin-800-normal.woff2","name":"assets/saira-condensed-latin-800-normal.5afa98eefc.woff2","size":17984},{"key":"saira-condensed-latin-ext-500-normal.woff2","name":"assets/saira-condensed-latin-ext-500-normal.da5cf8e6bb.woff2","size":14720},{"key":"saira-condensed-latin-ext-600-normal.woff2","name":"assets/saira-condensed-latin-ext-600-normal.0bf20d8abc.woff2","size":14736},{"key":"saira-condensed-latin-ext-800-normal.woff2","name":"assets/saira-condensed-latin-ext-800-normal.645272c3bc.woff2","size":14868},{"key":"xmas.bin","name":"assets/xmas.42c17e0400.bin","size":374729},{"key":"xmas.jpg","name":"assets/xmas.c51bd23716.jpg","size":58627},{"key":"three.js","name":"assets/three.66ee2a400b.js","size":761149},{"key":"game.js","name":"assets/game.28497bacb4.js","size":1459049}]}</script>
+<script>(async()=>{const k=document.getElementById("boot"),i=(s,r)=>Object.assign(document.createElement(s),r);document.head.append(i("style",{textContent:`#boot .get{position:absolute;left:5vw;right:5vw;bottom:3vh;display:flex;align-items:center;gap:.8rem;font-size:1.2rem;line-height:1;opacity:0;animation:get .2s .3s forwards}@keyframes get{to{opacity:1}}
+#boot .get i{width:min(24rem,60vw);height:.6rem;transform:skewX(-20deg);background:rgba(255,255,255,.25)}#boot .get b{display:block;height:100%;width:0;background:#fff;transform:none}
+#boot .fail{position:absolute;left:5vw;right:5vw;top:6vh;font-size:clamp(1rem,3vw,1.8rem);line-height:1.3}#boot p{margin:0 0 .7em}#boot button{font:inherit;color:#d3121b;background:#fff;border:0;padding:.4em 1.4em;cursor:pointer;transform:skewX(-9deg)}`}));const v=i("b"),z=i("i"),R=i("span"),g=i("div",{className:"get"});z.append(v),g.append(z,R),k.append(g);const u=async(s,r,c,a)=>{const n=new AbortController;let l;const d=()=>{clearTimeout(l),l=setTimeout(()=>n.abort(),c)};d();try{const h=await fetch(s,{cache:r,signal:n.signal});if(!h.ok)throw Error(h.status+" "+s);const y=h.body.getReader(),m=[];for(;;){const{done:b,value:f}=await y.read();if(b)return new Blob(m);m.push(f),d(),a?.(f.length)}}finally{clearTimeout(l)}};try{const s=new URL(".",location.href).href,r=t=>new URL(t,s).href,c=r("files.json");let a=null;try{a=await caches.open("autak")}catch{}let n,l=!1;try{n=JSON.parse(await(await u(c,"no-cache",8e3)).text()),l=Array.isArray(n.files)}catch{}if(!l){n=null;try{n=await(await a.match(c)).json()}catch{}n||=JSON.parse(document.getElementById("files").textContent)}const d=n.files.filter(t=>t.key),h=d.reduce((t,e)=>t+e.size,0),y=new Set(d.map(t=>r(t.name)));let m=0,b=!!a;const f=t=>{m+=t;const e=Math.min(100,m/h*100|0)+"%";v.style.width=e,R.textContent=e};f(0);const j=async()=>{if(l)for(const t of await a.keys())t.url.startsWith(s+"assets/")&&!y.has(t.url)&&await a.delete(t)},A=async t=>{const e=r(t.name);try{const p=await a.match(e);if(p){const w=await p.blob();if(w.size==t.size)return f(w.size),w;await a.delete(e)}}catch{}let o=await u(e,"default",3e4,f);if(o.size!=t.size&&(f(-o.size),o=await u(e,"reload",3e4,f),o.size!=t.size))throw Error("incomplete "+e);if(a){const p=()=>a.put(e,new Response(o));try{await p()}catch{try{await j(),await p()}catch{b=!1}}}return o},L=await Promise.all(d.map(A));if(a&&l)try{b?await a.put(c,new Response(JSON.stringify(n))):await a.delete(c),await j()}catch{}const x=globalThis.__A={},C={woff2:"font/woff2",jpg:"image/jpeg",webp:"image/webp",js:"text/javascript"},U=[];for(const[t,e]of d.entries()){const o=e.key.split(".").pop(),p=L[t];if(o=="bin")x[e.key]=new Uint8Array(await p.arrayBuffer());else{const w=URL.createObjectURL(new Blob([p],{type:C[o]}));o=="js"?U.push(w):x[e.key]=w}}for(const t of U)await new Promise((e,o)=>document.body.append(i("script",{src:t,onload:e,onerror:o}))),URL.revokeObjectURL(t)}catch(s){console.warn(s);const r=i("button",{textContent:"Reload",onclick:()=>location.reload()}),c=i("div",{className:"fail"});c.append(i("p",{textContent:"The game did not load. A file is missing or the connection dropped."}),r),g.remove(),k.append(c)}})();
+</script>
+</body>
+</html>

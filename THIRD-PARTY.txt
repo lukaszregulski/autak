@@ -1,4 +1,4 @@
-AUTAK uses the following third-party work.
+Citydrome uses the following third-party work.
 
 === three.js (3D library) https://threejs.org ===
 The MIT License
