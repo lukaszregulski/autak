@@ -49773,8 +49773,10 @@ function column(F, u, h, v, r, H, col, o = {}) {
   F.bar(u, h + H - r * 0.6, v, r * 2.7, r * 0.6, r * 2.7);
 }
 function sail(ctx, env, x, z, ry, s2 = 1) {
+  const n = Math.abs(Math.round(x * 3.7 + z * 1.9)), kind = n % 5;
+  s2 *= [0.8, 1, 1.3, 0.9, 1.12][n % 7 % 5];
   const L = local(env.frame(x, z, ry, -0.1), 0, 0, 0, s2);
-  L.col(["#f6f4ee", "#24506a", "#8a2f36", "#f6f4ee"][Math.abs(x | 0) % 4], 0.35, 0.1);
+  L.col(["#f6f4ee", "#24506a", "#8a2f36", "#2f7a72", "#f6f4ee", "#d8a93a"][n % 6], 0.35, 0.1);
   for (const e of [-1, 1]) {
     L.quad([e * 1.3, 1, -3.6], [e * 1.45, 1, 0.5], [e * 0.6, -0.3, 0.5], [e * 0.5, -0.3, -3.4]);
     L.quad([e * 1.45, 1, 0.5], [0, 1.15, 4.6], [0, -0.3, 3.6], [e * 0.6, -0.3, 0.5]);
@@ -49785,9 +49787,27 @@ function sail(ctx, env, x, z, ry, s2 = 1) {
   L.quad([-1.45, 0.98, 0.5], [1.45, 0.98, 0.5], [0, 1.1, 4.5], [0, 1.1, 4.5]);
   L.col("#e8e4da", 0.6);
   L.box(0, 1.35, -0.6, 1.5, 0.7, 2.4);
+  if (kind == 1) {
+    L.col("#f6f4ee", 0.35, 0.1);
+    L.box(0, 2, -0.4, 1.9, 0.9, 3.2);
+    L.col("#1d2b36", 0.1, 0.4);
+    L.box(0, 2.05, -0.35, 1.95, 0.4, 3.2);
+    L.col("#f6f4ee", 0.4);
+    L.box(0, 2.55, -0.6, 2.1, 0.14, 3.4);
+    L.box(0, 2.95, 0.4, 1.5, 0.6, 0.2);
+    L.rod([0, 2.6, -1.4], [0, 4.2, -1.7], 0.05, 0.03, 4);
+    L.col("#2f6fb8", 0.8);
+    L.quad([-1, 2.3, -3.5], [1, 2.3, -3.5], [1, 2.6, -2], [-1, 2.6, -2]);
+    return;
+  }
   L.rod([0, 1, 0.8], [0, 11.5, 0.8], 0.09, 0.05, 5);
   L.rod([0, 2, 0.8], [0, 2.1, -3.8], 0.06, 0.06, 4);
-  L.col(["#fbfaf4", "#fbfaf4", "#f0d9a0"][Math.abs(z | 0) % 3], 0.8, 0, 0.08);
+  if (kind == 3) {
+    L.col("#e6e0d0", 0.8);
+    L.box(0, 2.3, -1.6, 0.3, 0.34, 4);
+    return;
+  }
+  L.col(["#fbfaf4", "#f0d9a0", "#fbfaf4", "#d8503e", "#f4e4c0", "#3f7fb0", "#fbfaf4"][n % 7], 0.8, 0, 0.08);
   L.quad([0, 2.2, 0.6], [0.35, 2.2, -3.7], [0.1, 11, 0.7], [0.1, 11, 0.7]);
   L.quad([0, 1.6, 4.4], [0.4, 1.9, 1.1], [0.05, 10.4, 0.9], [0.05, 10.4, 0.9]);
 }
@@ -50566,6 +50586,17 @@ function span(ctx, env, x, z, hw) {
     }
     F.col(C, 0.5, 0.35).box(m, 14, v, 2 * w + 1, 1.6, 1.4).box(m, 31, v, 2 * w - 0.6, 2, 1.4);
     for (const s2 of [-1, 1]) F.rod([m - s2 * w, 15, v], [m + s2 * w, 30, v], 0.4, 0.4, 6);
+  }
+  {
+    const n = Math.round(hw / 3) * 2, V2 = (k) => -hw + 2 * hw * k / n, E = (s2, k, y) => [X(s2, V2(k)) - s2 * 1.7, y, V2(k)];
+    F.col(C, 0.55, 0.35);
+    for (let k = 0; k < n; k++) {
+      for (const s2 of [-1, 1]) {
+        F.rod(E(s2, k, -0.7), E(s2, k + 1, -0.7), 0.3, 0.3, 4).rod(E(s2, k, -3.4), E(s2, k + 1, -3.4), 0.32, 0.32, 4).rod(E(s2, k, -0.7), E(s2, k, -3.4), 0.16, 0.16, 4);
+        F.rod(E(s2, k, k % 2 ? -0.7 : -3.4), E(s2, k + 1, k % 2 ? -3.4 : -0.7), 0.17, 0.17, 4);
+      }
+      F.rod(E(-1, k, -3.4), E(1, k, -3.4), 0.2, 0.2, 4);
+    }
   }
   for (const s2 of [-1, 1]) for (const [a, b, h0, h1] of [[-hw, hw, 33, 33], [-hw, -hw * 2.1, 33, 1], [hw, hw * 2.1, 33, 1]]) {
     const n = 16, Y = (u) => a == -hw && b == hw ? 33 - 28 * 4 * u * (1 - u) : h0 + (h1 - h0) * (1 - (1 - u) * (1 - u));
@@ -52869,10 +52900,41 @@ var Link = class {
     else p.s[k] = patch2[k];
   }
 };
+var lineN = 0;
+var SteamSocket = class {
+  constructor(steam, snap) {
+    this.st = steam;
+    this.key = Date.now() + "-" + ++lineN;
+    this.readyState = 0;
+    this.bufferedAmount = 0;
+    steam.dial(this.key, (k, d) => {
+      if (this.readyState == 3) return;
+      if (k == "open") {
+        this.readyState = 1;
+        this.onopen?.();
+      } else if (k == "message") this.onmessage?.({ data: d });
+      else {
+        this.readyState = 3;
+        if (d == "gone") this.onmessage?.({ data: '{"e":"gone"}' });
+        this.onclose?.();
+      }
+    }, snap);
+  }
+  send(t) {
+    if (this.readyState == 1) this.st.send(this.key, t);
+  }
+  close() {
+    if (this.readyState == 3) return;
+    this.readyState = 3;
+    this.st.close(this.key);
+    setTimeout(() => this.onclose?.(), 0);
+  }
+};
 var WsLink = class _WsLink extends Link {
-  /** url ws(s)://host/ws, code '' = open a new room, wake: keep trying this many ms (a free host puts an idle server to sleep) */
-  static open(url, code, on, wake = 0) {
+  /** url ws(s)://host/ws, or steam:<lobby> with steam = the app's Steam functions; code '' = open a new room, wake: keep trying this many ms (a free host puts an idle server to sleep) */
+  static open(url, code, on, wake = 0, steam = null) {
     const l = new _WsLink(on), s2 = seats.get();
+    l.steam = steam;
     l.url = url;
     l.wake = wake && Date.now() + wake;
     l.key = code && s2?.code === code.toUpperCase() && s2.url === url ? s2.key : key();
@@ -52884,14 +52946,18 @@ var WsLink = class _WsLink extends Link {
   dial(code, ok, no) {
     let ws;
     try {
-      ws = new WebSocket(this.url);
+      ws = this.steam ? new SteamSocket(
+        this.steam,
+        this.me ? { code: this.code, srv: this.peers.get("srv")?.s, peers: this.list().map(({ id, o, s: s2 }) => ({ id, o, s: s2 })), ...this.snap?.() } : null
+        /* when the host is gone and it is this computer's turn, the room goes on from this picture of it */
+      ) : new WebSocket(this.url);
     } catch {
       return no?.(Error("address"));
     }
     this.ws = ws;
     let seen = false;
     const to = setTimeout(() => ws.close(), this.wake && !this.me ? 3e4 : 8e3);
-    ws.onopen = () => ws.send(JSON.stringify({ j: code, k: this.key, v: 2, ...this.me ? { r: 1 } : {} }));
+    ws.onopen = () => ws.send(JSON.stringify({ j: code, k: this.key, v: 2, ...this.me ? { r: 1, i: this.me } : {} }));
     ws.onmessage = (e) => {
       this.heard = Date.now();
       let m;
@@ -52976,11 +53042,11 @@ var WsLink = class _WsLink extends Link {
         this.t0 = this.t0 || now2;
         if (seen) this.on("down");
       }
-      if (now2 - this.t0 > 45e3) {
+      if (now2 - this.t0 > (this.steam ? 9e4 : 45e3)) {
         this.closed = true;
         return this.on("dead", "lost");
       }
-      setTimeout(() => this.closed || this.dial(this.code), 700);
+      setTimeout(() => this.closed || this.dial(this.code), this.steam ? 200 : 700);
     };
   }
   raw(o) {
@@ -53086,6 +53152,9 @@ var ways = () => found || (found = (async () => {
     found = null;
     return { kind: "none" };
   }
+  const st = globalThis.autakHost?.steam;
+  const i = st && await st.info().catch(() => null);
+  if (i?.ok) return { kind: "steam", host: st, name: i.name };
   const built = typeof AUTAK_SERVER == "string" ? AUTAK_SERVER : "";
   if (built) return { kind: "server", url: built, wake: 8e4 };
   if (globalThis.autakHost) return { kind: "app", host: globalThis.autakHost };
@@ -53138,6 +53207,10 @@ var Tournament = class _Tournament {
   standings(n = this.index) {
     const t = this.rank(n), old = n > 1 ? new Map(this.rank(n - 1).map((e) => [e.car, e.pos])) : null;
     return t.map(({ places, ...e }) => ({ ...e, change: old ? old.get(e.car) - e.pos : null }));
+  }
+  /** start order of the next race for grid 'rank': the leader of the table first. null before the first race, when there is no table yet */
+  gridOrder() {
+    return this.index ? this.standings().map((e) => e.car) : null;
   }
   // order: points, wins, better last race (then the races before it)
   rank(n) {
@@ -53197,7 +53270,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.43.0" : "";
+var version = () => true ? "0.46.0" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
@@ -53261,7 +53334,7 @@ var Online = class {
   fix(o) {
     o = o && typeof o == "object" ? o : {};
     const maps = Array.isArray(o.maps) ? [...new Set(o.maps)].filter((m) => this.api.maps.includes(m)) : [];
-    return { mode: o.mode == "tour" ? "tour" : "single", maps: maps.length ? maps : [this.api.maps[0]], laps: int(o.laps, 1, 20, 3), weather: ["auto", "sun", "rain", "snow", "fog"].includes(o.weather) ? o.weather : "auto", difficulty: int(o.difficulty, 0, 2, 1), bots: int(o.bots, 0, 40, 8), grid: ["front", "middle", "back"].includes(o.grid) ? o.grid : "front", damage: o.damage === true, nitro: o.nitro === true };
+    return { mode: o.mode == "tour" ? "tour" : "single", maps: maps.length ? maps : [this.api.maps[0]], laps: int(o.laps, 1, 20, 3), weather: ["auto", "sun", "rain", "snow", "fog"].includes(o.weather) ? o.weather : "auto", difficulty: int(o.difficulty, 0, 2, 1), bots: int(o.bots, 0, 40, 8), grid: ["front", "middle", "back", "rank"].includes(o.grid) ? o.grid : "front", damage: o.damage === true, nitro: o.nitro === true };
   }
   players() {
     return this.link ? this.people().map((p, i) => ({ id: p.id, name: this.nameOf(p, i), car: int(p.s.car, 0, this.api.nCars - 1, 0), me: p.id === this.link.me, host: i == 0, color: this.colorOf(p), busy: p.s.at == "garage", line: Array.isArray(p.s.li) ? [int(p.s.li[0], 1, 3, 1), int(p.s.li[1], 0, 9999, 0)] : null, ld: p.s.ld | 0 })) : [];
@@ -53284,9 +53357,22 @@ var Online = class {
   /** code '' = new room; where: address typed by the player */
   async enter({ code = "", address = null, url = null, name, car, opt }) {
     this.leave(true);
-    const w = await ways(), on = (k, id, p) => this.event(k, id, p);
+    let fresh = !code;
+    const w = this.api.steam ? { kind: "steam", host: this.api.steam } : await ways(), on = (k, id, p) => this.event(k, id, p);
     let link;
-    if (address || url) link = await WsLink.open(url || address.url, code || address?.code || "", on);
+    const st = w.kind == "steam" && (url || address?.url || "steam:").startsWith("steam:") && w.host;
+    if (st) {
+      const id = (url || address?.url || "").slice(6), make = !id && !code, r = await (make ? st.create() : st.join(id || code));
+      if (r.error) throw Error(r.error);
+      this.steam = st;
+      fresh = make;
+      try {
+        link = await WsLink.open("steam:" + r.id, make ? "" : r.code, on, 0, st);
+      } catch (e) {
+        this.unhost();
+        throw e;
+      }
+    } else if (address || url) link = await WsLink.open(url || address.url, code || address?.code || "", on);
     else if (w.kind == "claude") link = await RoomLink.open(w.room, code, on);
     else if (w.kind == "server") link = await WsLink.open(w.url, code, on, w.wake);
     else if (w.kind == "app" && !code) {
@@ -53295,10 +53381,13 @@ var Online = class {
       link = await WsLink.open(`ws://127.0.0.1:${this.lan.port}/ws`, "", on);
     } else throw Error(w.kind == "app" ? "address" : "none");
     this.start0(link);
+    link.snap = () => this.snap();
+    this.hpWas = this.host.s.hp;
+    this.own = !!this.hpWas && this.hpWas === link.me;
     link.set({ nm: cleanName(name), gv: version(), car, ld: 0, ...this.isHost ? { opt: this.fix(opt), ph: "lobby" } : {} });
     this.hosted = this.isHost;
     const h = this.host.s, g = h.go;
-    if (!code && this.served) this.change(this.fix(opt));
+    if (fresh && this.served) this.change(this.fix(opt));
     const back = g && !this.isHost && Array.isArray(g.own) && g.own.some((o) => o?.[0] === link.me);
     if (g && !this.isHost && !(back && h.ph == "race")) this.n = g.n | 0;
     this.timer = setInterval(() => this.beat(), 1e3);
@@ -53306,10 +53395,42 @@ var Online = class {
     this.api.change();
     if (back && h.ph == "race") setTimeout(() => this.link === link && this.follow(this.host.s), 0);
   }
+  /** what the server needs to go on from here when it moves to this computer: race time, all cars, who has finished, the points so far */
+  snap() {
+    const r = this.race, t = r && (r.state == "race" || r.state == "done") ? r.time : this.go ? this.clock() : null;
+    return { at: Date.now(), t, xs: t > 0 ? r ? [packCars(r.time, r.cars)] : this.link.list().map((p) => p.s.x).filter(Boolean) : [], f: r ? r.cars.filter((c) => c.finished).map((c) => [c.id, c.finT, c.best || 0]) : [], tour: this.T && JSON.parse(JSON.stringify(this.T)) };
+  }
+  /** another player's computer runs the race from now on. Its clock is not the old one, so measure it anew */
+  moved() {
+    const hp = this.host.s.hp;
+    if (!hp || hp === this.hpWas) return;
+    const was = this.hpWas;
+    this.hpWas = hp;
+    this.own = hp === this.link.me;
+    if (!was) return;
+    this.pings = [];
+    this.pingV = null;
+    this.offOf = null;
+    const i = this.people().findIndex((p) => p.id === hp);
+    this.api.toast(this.own ? "You are the host now" : (i < 0 ? "Another player" : this.nameOf(this.people()[i], i)) + " is the host now", "");
+    this.ping();
+  }
   start0(link) {
     this.reset();
     this.cols = null;
     this.link = link;
+  }
+  /** stops the server on this computer and leaves the Steam room */
+  unhost() {
+    if (this.lan) {
+      globalThis.autakHost?.stop?.();
+      this.lan = null;
+    }
+    if (this.steam) {
+      this.steam.leave();
+      this.steam = null;
+    }
+    this.own = false;
   }
   leave(quiet) {
     if (!this.link) return;
@@ -53318,10 +53439,7 @@ var Online = class {
     this.link = null;
     this.race = null;
     this.go = null;
-    if (this.lan) {
-      globalThis.autakHost?.stop?.();
-      this.lan = null;
-    }
+    this.unhost();
     if (!quiet) this.api.left("");
   }
   // ---- options and garage
@@ -53358,10 +53476,7 @@ var Online = class {
       this.link = null;
       this.race = null;
       this.go = null;
-      if (this.lan) {
-        globalThis.autakHost?.stop?.();
-        this.lan = null;
-      }
+      this.unhost();
       return this.api.left(id || "lost");
     }
     if (k == "down" || k == "up") return this.api.toast(k == "down" ? "Connection lost" : "Back online", k == "down" ? "red" : "good");
@@ -53399,6 +53514,7 @@ var Online = class {
       if ("ld" in p) this.tryStart();
     }
     if (id === this.host?.id) {
+      if ("hp" in p) this.moved();
       const s2 = peer.s, a = p.pg?.[this.link.me];
       if (Array.isArray(a) && a[0] === this.pingV && a[1]) {
         const t = now(), rtt = t - this.pingT;
@@ -53503,9 +53619,18 @@ var Online = class {
       return l;
     };
     if (!this.field) this.field = g && i > 0 ? g.ids.filter((_, k) => !g.own.some((o) => o[1] == k)) : mix([...Array(this.api.nCars).keys()].filter((c) => !pl.some((p) => p.car == c))).slice(0, P2.bots);
-    const bots = mix(this.field.slice()), at = P2.grid == "front" ? 0 : P2.grid == "middle" ? bots.length >> 1 : bots.length, ids = bots.map((c) => c), hum = mix(pl.slice());
-    ids.splice(at, 0, ...hum.map((p) => p.car));
-    const go = { n: Math.max(this.n, g?.n | 0, this.host.s.go?.n | 0) + 1, map: P2.maps[i], laps: P2.laps, weather: P2.weather, difficulty: P2.difficulty, damage: P2.damage === true, nitro: P2.nitro === true, seed: Math.random() * 1e9 | 0, ids, own: hum.map((p, k) => [p.id, at + k, p.name]), race: i + 1, of: P2.maps.length };
+    const bots = mix(this.field.slice()), at = P2.grid == "front" ? 0 : P2.grid == "middle" || P2.grid == "rank" ? bots.length >> 1 : bots.length, hum = mix(pl.slice()), line = bots.map((car) => ({ key: "b" + car, car }));
+    line.splice(at, 0, ...hum.map((p) => ({ key: p.id, car: p.car, p })));
+    const tab = P2.grid == "rank" && i > 0 && (this.T?.gridOrder() || this.host.s.tb?.map((e) => e[0]));
+    if (tab) {
+      const at2 = (e) => {
+        const k = tab.indexOf(e.key);
+        return k < 0 ? 1e3 : k;
+      };
+      line.sort((a, b) => at2(a) - at2(b));
+    }
+    const ids = line.map((e) => e.car);
+    const go = { n: Math.max(this.n, g?.n | 0, this.host.s.go?.n | 0) + 1, map: P2.maps[i], laps: P2.laps, weather: P2.weather, difficulty: P2.difficulty, damage: P2.damage === true, nitro: P2.nitro === true, seed: Math.random() * 1e9 | 0, ids, own: line.flatMap(({ p }, k) => p ? [[p.id, k, p.name]] : []), race: i + 1, of: P2.maps.length };
     this.link.set({ go, ph: "race", t0: null, res: null, tb: i ? this.host.s.tb || null : null, tr: P2.maps.length > 1 ? P2 : null, x: null, f: null });
     this.follow(this.host.s);
     this.api.change();
@@ -53738,8 +53863,8 @@ var Online = class {
     }).filter((e) => e.id >= 0 && e.id < go.ids.length && !seen.has(e.id) && seen.add(e.id));
     rows.forEach((e, i) => e.place = i + 1);
     if (this.T) {
-      this.T.record(go.race - 1, rows.map((e) => ({ car: this.key(go, e.id), place: e.place, out: e.dnf })));
-      if (this.isHost && this.served) this.link.set({ tb: this.T.standings().map((e) => [e.car, e.total, e.gain, e.change]) });
+      const ok = this.T.record(go.race - 1, rows.map((e) => ({ car: this.key(go, e.id), place: e.place, out: e.dnf })));
+      if (ok && this.isHost && this.served) this.link.set({ tb: this.T.standings().map((e) => [e.car, e.total, e.gain, e.change]) });
     }
     this.api.final(rows, go);
   }
@@ -53906,7 +54031,7 @@ function warmUp(busy = () => false) {
     stop = true;
   };
 }
-function referee(room, cast) {
+function referee(room, cast, snap = null) {
   const me = room.peers.get("srv");
   let n = null, race = null, last = 0, sim = null, left = 0;
   const empty = () => room.peers.size < 2, back = () => {
@@ -53971,15 +54096,45 @@ function referee(room, cast) {
       last = performance.now();
       sim = setInterval(tick, TICK);
       n.loaded(race);
+      if (snap) resume();
     }
   });
+  const resume = () => {
+    if (!(n.clock() > 0)) return;
+    n.frame(0.05);
+    for (const c of race.cars) race.own(c, false);
+    for (const x of snap.xs || []) {
+      const pk = unpackCars(x);
+      if (pk) race.receiveAll(pk, (c) => !c.nt);
+    }
+    for (const [k, t, b] of snap.f || []) if (race.cars[k]) race.finishNet(race.cars[k], +t, +b);
+    race.events.length = 0;
+    n.assign();
+    n.publishFin();
+  };
+  const again = () => {
+    const { ph, go: g, t0, pg, x, f, ld, q, hp, ...s2 } = snap.srv, go = g && n.checkGo(g), t = snap.t == null ? null : snap.t + (Date.now() - snap.at) / 1e3;
+    link.set({ ...s2, nm: "Server", gv: version(), opt: n.fix(s2.opt), ph: go && (ph == "race" || ph == "res") ? ph : "lobby", ...go ? { go: g } : {}, ...go && t != null && Array.isArray(t0) ? { t0: [go.n, +(performance.now() / 1e3 - t).toFixed(3)] } : {} });
+    if (!go) return;
+    n.n = go.n;
+    n.go = go;
+    if (snap.tour?.cfg && Array.isArray(snap.tour.results)) n.T = new Tournament(snap.tour.cfg, snap.tour.results);
+    if (ph == "res") {
+      n.resN = go.n;
+      n.lastRes = s2.res;
+      n.lastTr = s2.tr;
+    } else n.begin(go);
+  };
   n.start0(link);
-  link.set({ nm: "Server", gv: version(), opt: n.fix({}), ph: "lobby" });
   n.hosted = true;
+  if (snap?.srv) {
+    again();
+    snap = null;
+  } else link.set({ nm: "Server", gv: version(), opt: n.fix({}), ph: "lobby" });
   n.timer = setInterval(() => {
     if (!left) n.beat();
   }, 1e3);
-  return { event(k, id, p) {
+  return { set: (p) => link.set(p), event(k, id, p) {
     try {
       if (k == "join") back();
       n.event(k, id, p);
@@ -54008,7 +54163,7 @@ var lanAddresses = () => {
   for (const [name, a] of Object.entries(os.networkInterfaces())) for (const i of a || []) if (i.family == "IPv4" && !i.internal && !i.address.startsWith("169.254")) l.push({ a: i.address, v: /virtual|vmware|vethernet|vbox|docker|wsl|hyper|tailscale|loopback/i.test(name) || /^172\.(1[6-9]|2\d|3[01])/.test(i.address) ? 1 : 0 });
   return l.sort((x, y) => x.v - y.v || y.a.startsWith("192.168.") - x.a.startsWith("192.168.")).map((x) => x.a);
 };
-function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
+function startRelay({ port = PORT, page: page2 = null, tries = 10, restore = null } = {}) {
   const rooms = /* @__PURE__ */ new Map(), send = (w, o) => {
     if (w && w.readyState == 1) w.send(typeof o == "string" ? o : JSON.stringify(o));
   };
@@ -54032,6 +54187,7 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
   }, count = (r) => r.peers.size - 1;
   const drop = (r, p, bye) => {
     clearTimeout(p.t);
+    r.claim?.delete(p.id);
     if (r.peers.get(p.id) !== p) return;
     r.peers.delete(p.id);
     if (bye) r.seats.delete(p.key);
@@ -54042,13 +54198,23 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
       else r.t = setTimeout(shut, EMPTY[+r.ref.busy], r);
     }
   };
-  const open = () => {
-    let c;
-    do {
+  const open = (snap) => {
+    let c = snap?.code;
+    if (!c) do {
       c = Array.from({ length: 4 }, () => ABC[randomInt(ABC.length)]).join("");
     } while (rooms.has(c));
     const r = { code: c, peers: /* @__PURE__ */ new Map([["srv", { id: "srv", o: 0, s: {}, ws: null }]]), seats: /* @__PURE__ */ new Map(), o: 0, box: /* @__PURE__ */ new Map(), bt: null };
     rooms.set(c, r);
+    if (snap) {
+      r.claim = /* @__PURE__ */ new Set();
+      for (const { id, o, s: s2 } of snap.peers) if (id != "srv") {
+        const p = { id, o, s: { ...s2 }, key: "", ws: null };
+        p.t = setTimeout(() => drop(r, p), GRACE);
+        r.peers.set(id, p);
+        r.claim.add(id);
+        r.o = Math.max(r.o, o);
+      }
+    }
     r.ref = referee(r, (s2) => {
       const only = "x" in s2 && Object.keys(s2).length == 1, m = JSON.stringify({ p: "srv", s: s2 });
       if (!only) r.box.delete("srv");
@@ -54057,9 +54223,10 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
         r.box.set("srv", s2.x);
         flush(r);
       }
-    });
+    }, snap);
     return r;
   };
+  if (restore) open(restore);
   const srv = http.createServer((q, s2) => {
     const u = (q.url || "/").split(/[?#]/)[0];
     if (u == "/autak") {
@@ -54081,7 +54248,7 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
     if ((q.url || "").split("?")[0] != "/ws") return so.destroy();
     wss.handleUpgrade(q, so, h, (w) => wss.emit("connection", w));
   });
-  wss.on("connection", (ws) => {
+  const attach = (ws, owner = false) => {
     let room = null, me = null, n = 0, t = Date.now();
     ws.alive = true;
     ws.on("pong", () => ws.alive = true);
@@ -54110,6 +54277,11 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
           r = open();
         } else if (!(r = rooms.get(m.j.toUpperCase()))) return send(ws, { e: "none" });
         me = key2 && [...r.peers.values()].find((p) => p.key === key2 && p.ws !== null);
+        if (!me && m.r && r.claim?.delete(m.i)) {
+          me = r.peers.get(m.i);
+          me.key = key2;
+          r.seats.set(key2, { id: me.id, o: me.o });
+        }
         if (me && !m.r && me.ws?.readyState == 1) {
           me = null;
           key2 = randomBytes(12).toString("hex");
@@ -54134,6 +54306,7 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
         }
         me.v2 = m.v >= 2;
         room = r;
+        if (owner) r.ref.set({ hp: me.id });
         clearTimeout(late);
         return send(ws, { w: { id: me.id, key: key2, code: r.code, peers: [...r.peers.values()].map((p) => ({ id: p.id, o: p.o, s: p.s })) } });
       }
@@ -54170,7 +54343,8 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
         p.t = setTimeout(() => drop(r, p), GRACE);
       }
     });
-  });
+  };
+  wss.on("connection", attach);
   const cold = warmUp(() => [...rooms.values()].some((r) => r.ref.busy && count(r))), beat = setInterval(() => {
     for (const w of wss.clients) {
       if (!w.alive) {
@@ -54181,19 +54355,21 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
       w.ping();
     }
   }, 5e3);
+  const made = () => ({ port: srv.address()?.port ?? null, rooms, clients: wss.clients, attach, close() {
+    cold();
+    clearInterval(beat);
+    for (const r of [...rooms.values()]) {
+      for (const q of r.peers.values()) clearTimeout(q.t);
+      shut(r);
+    }
+    for (const w of wss.clients) w.terminate();
+    if (port !== null) srv.close();
+  } });
+  if (port === null) return Promise.resolve(made());
   return new Promise((ok, no) => {
     let p = port, k = 0;
     const go = () => srv.listen(p);
-    srv.on("listening", () => ok({ port: srv.address().port, rooms, clients: wss.clients, close() {
-      cold();
-      clearInterval(beat);
-      for (const r of [...rooms.values()]) {
-        for (const q of r.peers.values()) clearTimeout(q.t);
-        shut(r);
-      }
-      for (const w of wss.clients) w.terminate();
-      srv.close();
-    } }));
+    srv.on("listening", () => ok(made()));
     srv.on("error", (e) => {
       if (e.code == "EADDRINUSE" && ++k < tries) {
         p++;
