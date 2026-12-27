@@ -49828,20 +49828,30 @@ function peak(ctx, x, z, r, h, o = {}) {
   mesh.name = "peak";
   ctx.group.add(mesh);
   if (o.wood) {
-    const cg = new three_module_exports.ConeGeometry(1, 3.2, 5, 1, true);
-    cg.translate(0, 1.4, 0);
+    const cg = new three_module_exports.BufferGeometry();
+    {
+      const p = [], nn = [];
+      for (const [y, w2, t] of [[-0.2, 1, 1.5], [0.7, 0.76, 1.35], [1.55, 0.5, 1.5]]) for (let e = 0; e < 6; e++) {
+        const A = (q2) => q2 / 6 * 6.283 + y * 2, rr = (q2) => w2 * (q2 % 2 ? 0.72 : 1.08), v = (q2) => [Math.cos(A(q2)) * rr(q2 % 6), y + (q2 % 2 ? 0.22 : 0), Math.sin(A(q2)) * rr(q2 % 6)], c = A(e + 0.5);
+        p.push(...v(e + 1), ...v(e), 0, y + t, 0);
+        for (let k = 0; k < 2; k++) nn.push(Math.cos(c), 0.55, Math.sin(c));
+        nn.push(0, 1, 0);
+      }
+      cg.setAttribute("position", new three_module_exports.Float32BufferAttribute(p, 3));
+      cg.setAttribute("normal", new three_module_exports.Float32BufferAttribute(nn, 3));
+    }
     const im = new three_module_exports.InstancedMesh(cg, new three_module_exports.MeshStandardMaterial({ roughness: 1 }), o.wood), D = new three_module_exports.Object3D(), K = new three_module_exports.Color();
     let q = 0;
-    for (let k = 0; k < o.wood * 6 && q < o.wood; k++) {
-      const j = m * (0.45 + 0.55 * R()) | 0, i = R() * n | 0, b = (j * W + i) * 3, e = (pos[b + 1] - (o.y || 0)) / h;
-      if (pos[b + 1] < 1 || e > snow * 0.62 || R() < e / snow * 1.1 || noise(pos[b] / r * 9, pos[b + 2] / r * 9) < -0.12) continue;
-      const c2 = (Math.min(j + 1, m) * W + i + 1) * 3, f = R(), s2 = r * R.r(5e-3, 0.0105);
+    for (let k = 0; k < o.wood * 16 && q < o.wood; k++) {
+      const j = m * (0.5 + 0.5 * Math.sqrt(R())) | 0, i = R() * n | 0, b = (j * W + i) * 3, e = (pos[b + 1] - (o.y || 0)) / h;
+      if ((pos[b] - x) * x + (pos[b + 2] - z) * z > -0.25 * r * Math.hypot(x, z) || pos[b + 1] < 1 || e > snow * 0.62 || R() < e / snow * 1.1 || noise(pos[b] / r * 9, pos[b + 2] / r * 9) + 0.5 * noise(pos[b] / r * 31, pos[b + 2] / r * 31) < -0.12) continue;
+      const c2 = (Math.min(j + 1, m) * W + i + 1) * 3, f = R(), s2 = r * (55e-4 + 75e-4 * R() * R() + 2e-3 * R());
       D.position.set(lerp2(pos[b], pos[c2], f), lerp2(pos[b + 1], pos[c2 + 1], f) - s2 * 0.3, lerp2(pos[b + 2], pos[c2 + 2], f));
       D.scale.set(s2, s2 * R.r(0.9, 1.5), s2);
       D.rotation.y = R() * 6;
       D.updateMatrix();
       im.setMatrixAt(q, D.matrix);
-      im.setColorAt(q, K.set(["#2f5140", "#3a5f47", "#456a4c", "#33584a"][k % 4]));
+      im.setColorAt(q, K.set(["#203a2c", "#2c4d38", "#3a5f42", "#25463c", "#48663e"][k % 5]));
       q++;
     }
     im.count = q;
@@ -50631,7 +50641,7 @@ var vancouver = {
   grove: 1.1,
   open: -0.5,
   after(ctx, env) {
-    for (const [x, z, r, h] of [[-520, -1500, 620, 430], [60, -1720, 760, 560], [640, -1560, 620, 470], [-1100, -1500, 700, 390], [1240, -1400, 640, 380], [330, -1250, 420, 300], [-240, -1220, 430, 290]]) peak(ctx, x, z, r, h, { ridge: 0.3, snow: 0.5, wood: 2400, low: "#3f5f50", mid: "#66788a" });
+    for (const [x, z, r, h] of [[-520, -1500, 620, 430], [60, -1720, 760, 560], [640, -1560, 620, 470], [-1100, -1500, 700, 390], [1240, -1400, 640, 380], [330, -1250, 420, 300], [-240, -1220, 430, 290]]) peak(ctx, x, z, r, h, { ridge: 0.3, snow: 0.5, wood: 2e3, low: "#3f5f50", mid: "#66788a" });
   },
   far: { n: 420, r: 500, h: [8, 22], col: [...LOW.wall, ...WOOD.wall], kind: [14, 26], roof: ["#4f5458", "#5f4c40"], pitch: 1, skip: (x, z) => z < -330 || x < -300 },
   hills: { h: 46, skip: (x, z) => z < -380 && z > -900 }
@@ -53187,7 +53197,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.42.1" : "";
+var version = () => true ? "0.43.0" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
@@ -53876,17 +53886,18 @@ var trackOf = (id) => {
   return tracks.get(id);
 };
 var TICK = 50;
-function warmUp() {
+function warmUp(busy = () => false) {
   let k = 0, race = null, stop = false;
   const go = () => {
     if (stop) return;
+    if (busy()) return void setTimeout(go, 1e3).unref?.();
     if (k < MAPS.length) trackOf(MAPS[k++].id);
     else {
       race ??= new Race(trackOf(MAPS[0].id), { laps: 9, cars: Array.from({ length: 24 }, (_, i) => raceSpec(i)), player: 0, referee: true, humans: [], seed: 1 });
       for (let i = 0; i < 4; i++) race.step(0.05, {}, null);
       packCars(race.time, race.cars);
       race.events.length = 0;
-      if (race.time > 25) return;
+      if (race.time > 12) return;
     }
     setTimeout(go, 40).unref?.();
   };
@@ -53897,7 +53908,17 @@ function warmUp() {
 }
 function referee(room, cast) {
   const me = room.peers.get("srv");
-  let n = null, race = null, last = 0, sim = null;
+  let n = null, race = null, last = 0, sim = null, left = 0;
+  const empty = () => room.peers.size < 2, back = () => {
+    if (!left) return;
+    const d = (performance.now() - left) / 1e3, t0 = me.s.t0;
+    left = 0;
+    last = performance.now();
+    n.stepAt = 0;
+    if (n.firstFin) n.firstFin += d;
+    if (n.wait) n.wait += d;
+    if (Array.isArray(t0)) link.set({ t0: [t0[0], +(t0[1] + d).toFixed(3)] });
+  };
   const link = { me: "srv", code: room.code, closed: false, peers: room.peers, get mine() {
     return me.s;
   }, list() {
@@ -53918,6 +53939,10 @@ function referee(room, cast) {
     try {
       const t = performance.now(), dt = Math.min(0.1, (t - last) / 1e3);
       last = t;
+      if (empty()) {
+        left ||= t;
+        return;
+      }
       if (!n.race) return;
       const w = [...room.peers.values()].find((p) => p.id != "srv" && Array.isArray(p.s.we))?.s.we, env = { wet: clamp2(+w?.[0] || 0), snow: clamp2(+w?.[1] || 0) };
       n.advance(dt, {}, env);
@@ -53951,9 +53976,12 @@ function referee(room, cast) {
   n.start0(link);
   link.set({ nm: "Server", gv: version(), opt: n.fix({}), ph: "lobby" });
   n.hosted = true;
-  n.timer = setInterval(() => n.beat(), 1e3);
+  n.timer = setInterval(() => {
+    if (!left) n.beat();
+  }, 1e3);
   return { event(k, id, p) {
     try {
+      if (k == "join") back();
       n.event(k, id, p);
     } catch (e) {
       console.error("referee", room.code, e);
@@ -54143,7 +54171,7 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10 } = {}) {
       }
     });
   });
-  const cold = warmUp(), beat = setInterval(() => {
+  const cold = warmUp(() => [...rooms.values()].some((r) => r.ref.busy && count(r))), beat = setInterval(() => {
     for (const w of wss.clients) {
       if (!w.alive) {
         w.terminate();
