@@ -50668,7 +50668,7 @@ var rioMap = {
   paint: { a: "#127a4a", b: "#ffd23a", band: "#127a4a", alt: "#ffd23a", wall: "#d5d0c2" },
   track: [[-436, 296, 4, 50], [380, 296, 4, 44], [440, 216, 4, 36], [400, 110, 4, 30], [290, 120, 4, 26], [246, 30, 4, 26], [330, -50, 5, 30], [336, -190, 6, 34], [150, -190, 7.6, 60], [60, -190, 8.8, 36], [60, -98, 10.6, 36], [150, -98, 12.4, 36], [150, -190, 14.8, 60], [150, -292, 13, 36], [40, -300, 11, 36], [-90, -292, 8.6, 36], [-176, -200, 6.6, 34], [-130, -90, 5.2, 30], [-34, -20, 4.4, 30], [-20, 80, 4, 30], [-130, 150, 4, 30], [-250, 110, 4, 26], [-234, -20, 4, 28], [-250, -110, 4.4, 34], [-436, -110, 4, 40]],
   start: [30, 296],
-  forks: [[-436, 2, [-370, 296], { long: 1, cut: 0.42, over: 1, under: -1, deck: "arch", roof: "rock", rock: "#6c6a66", stone: "#e8e2d2", ground: "#5b7a44" }]],
+  forks: [[-436, 2, [-370, 296], { long: 1, cut: 0.42, over: -1, under: 1, deck: "arch", roof: "rock", rock: "#6c6a66", stone: "#e8e2d2", ground: "#5b7a44" }]],
   jumps: [[-90, 296, 2]],
   river: [],
   beach: (x, z) => sstep(319, 321.5, z),
@@ -51000,7 +51000,7 @@ var vancouver = {
   skip: (x, z) => Math.abs(x - 60) < 36,
   landmarks(ctx, env) {
     const { R } = env, t = ctx.track;
-    giant(ctx, env, t.near(-332, -222));
+    giant(ctx, env, t.near(-332, -234));
     span(ctx, env, 60, 310, 34);
     span(ctx, env, 60, -250, 34);
     for (let k = 0; k < 12; k++) plane(ctx, env, R.r(140, 460), R.r(-470, -400), R() * 6, R.pick(["#d8a02a", "#c84a3a", "#2f7a8a"]));
@@ -51053,9 +51053,9 @@ var vancouverMap = {
   allConcrete: true,
   water: ["#8fc8c0", "#3f8f9a", "#23607a"],
   paint: { a: "#1f5f46", b: "#eaf0ea", band: "#1f5f46", alt: "#e8a83a", wall: "#b9bcb8" },
-  track: [[-420, 310, 5, 34], [-70, 310, 10, 60], [180, 310, 10, 60], [372, 306, 5.4, 40], [430, 222, 5, 36], [404, 90, 5, 34], [290, 50, 5, 28], [216, -40, 5, 28], [300, -130, 5, 30], [404, -184, 5, 34], [364, -292, 6, 34], [210, -268, 9, 44], [60, -250, 12.6, 60], [-90, -262, 10, 40], [-210, -346, 7.4, 34], [-330, -334, 6.4, 38], [-336, -66, 5.6, 34], [-236, -14, 5.6, 28], [-150, -150, 6.4, 28], [-40, -80, 6, 30], [-40, 80, 5.4, 34], [-420, 80, 5, 50]],
-  low: [[-331, -250, -335, -128]],
-  forks: [[-118, 80, [-420, 160], { cut: 0.3, over: 1, under: -1, deck: "steel", roof: "garden", steel: "#7a4a2a", stone: "#8b8578", ground: "#4b5a34" }]],
+  track: [[-420, 310, 5, 34], [-70, 310, 10, 60], [180, 310, 10, 60], [372, 306, 5.4, 40], [430, 222, 5, 36], [404, 90, 5, 34], [290, 50, 5, 28], [216, -40, 5, 28], [300, -130, 5, 30], [404, -184, 5, 34], [364, -292, 6, 34], [210, -268, 9, 44], [60, -250, 12.6, 60], [-90, -262, 10, 40], [-210, -346, 7.4, 34], [-330, -334, 6.4, 38], [-336, -46, 5.6, 34], [-236, 2, 5.6, 28], [-150, -150, 6.4, 28], [-40, -80, 6, 30], [-40, 80, 5.4, 34], [-420, 80, 5, 50]],
+  low: [[-331, -262, -335, -140]],
+  forks: [[-118, 80, [-420, 160], { cut: 0.3, over: -1, under: 1, deck: "steel", roof: "garden", steel: "#7a4a2a", stone: "#8b8578", ground: "#4b5a34" }]],
   jumps: [],
   river: [{ w: 27, pts: [[60, 560, 0], [60, 310], [60, 60], [60, -250], [60, -560]].map((p) => [p[0], p[1], 0, 40]) }],
   h(x, z) {
@@ -51449,7 +51449,7 @@ var scandinaviaMap = {
   paint: { a: "#2f5a78", b: "#f1f5fa", band: "#2f5a78", alt: "#e2b03a", wall: "#aeb6bd" },
   track: [[-410, 336, 6, 44], [-410, 60, 8, 60], [-410, -90, 11, 40], [-318, -130, 13, 30], [-330, -230, 15, 34], [-420, -262, 16, 34], [-392, -352, 17, 36], [-250, -318, 17, 70], [110, -318, 15, 50], [190, -240, 13, 30], [270, -318, 12, 34], [436, -318, 11, 46], [436, -60, 6, 60], [446, 96, 5.4, 46], [250, 96, 5, 26], [236, -30, 5, 28], [64, -40, 5, 30], [62, 150, 5, 34], [180, 200, 5, 30], [300, 170, 5, 28], [330, 250, 5, 34], [290, 336, 5, 44], [60, 336, 5, 30], [20, 270, 5, 28], [-120, 262, 5, 30], [-150, 336, 5.4, 36]],
   start: [-410, 250],
-  forks: [[436, -250, [446, 96], { over: 1, under: -1, deck: "steel", roof: "snow", steel: "#9c3527", stone: "#7f8489", ground: "#e4ebf3", rock: "#7a8087" }]],
+  forks: [[436, -250, [446, 96], { long: -1, cut: 0.18, over: -1, under: 1, deck: "steel", roof: "snow", steel: "#9c3527", stone: "#7f8489", ground: "#e4ebf3", rock: "#7a8087" }]],
   forkTrees: ["conifer", "frost"],
   jumps: [],
   river: [],
@@ -52237,7 +52237,7 @@ var bakuMap = {
   paint: { a: "#2f8a94", b: "#f3ead2", band: "#2f8a94", alt: "#e0a83a", wall: "#cdbb96" },
   track: [[60, 356, 4.2, 420], [410, 326, 4.4, 46], [434, 200, 6.4, 36], [300, 140, 9, 30], [318, 14, 13, 32], [438, -26, 15.4, 34], [434, -220, 20, 70], [392, -356, 24, 40], [230, -372, 27, 60], [160, -252, 25.4, 36], [28, -240, 25, 36], [-40, -356, 28, 38], [-250, -372, 29, 60], [-430, -330, 27.5, 46], [-430, 56, 9.4, 46], [-284, 50, 8.6, 32], [-250, -44, 10.4, 28], [-130, -72, 11.2, 30], [-92, 30, 8.8, 28], [22, 62, 8, 30], [56, -52, 11, 28], [166, -62, 11, 30], [194, 80, 7.6, 32], [108, 190, 5.8, 32], [-160, 168, 6, 30], [-222, 238, 5.2, 30], [-420, 206, 5.4, 34], [-436, 330, 4.2, 34]],
   start: [-160, 342],
-  forks: [[-430, -226, [-352, 53], { long: 1, cut: 0.36, over: 1, under: -1, deck: "arch", roof: "rock", rock: "#9a8058", stone: "#d8bf94", ground: "#b39a6c" }]],
+  forks: [[-430, -226, [-352, 53], { long: 1, cut: 0.36, over: -1, under: 1, deck: "arch", roof: "rock", rock: "#9a8058", stone: "#d8bf94", ground: "#b39a6c" }]],
   forkTrees: ["stonepine", "bush"],
   jumps: [],
   river: [],
@@ -52447,6 +52447,7 @@ var ALL = [
 var MAPS = ["ny", "berlin", "tokyo", "rome", "rio", "paris", "london", "canyon", "poland", "miami", "china", "vancouver", "scandinavia", "buenos", "baku", "arabia"].map((id) => ALL.find((m) => m.id == id));
 
 // src/track.js
+var TUBE_OUT = 84;
 var FORK_HW = 8.1;
 var Track = class {
   constructor(def, river) {
@@ -52673,11 +52674,14 @@ var Track = class {
           if (o.over) H[W(i0 + q)] = (o.up ?? 9.6) * sstep(0, rise, Math.min((q - m0) * ds, (m1 - q) * ds - off));
         }
         if (o.under) {
-          const [a, b] = (o.tube || [m0 * ds + 45, m1 * ds - 45]).map((v) => Math.round(v / ds));
+          const k = o.under > 0 ? this.kR : this.kL, s0 = m0 * ds + 45;
+          let e = Math.round((s0 + 8) / ds);
+          while (e < m1 && k[W(i0 + e)] < 1 / 110) e++;
+          const [a, b] = (o.tube || [s0, clamp2(e * ds - TUBE_OUT, s0 + 60, m1 * ds - 45)]).map((v) => Math.round(v / ds));
           q0.a = a;
           q0.b = b;
           for (let q = a - 1; q <= b + 1; q++) this.cover[W(i0 + q) * 2 + (o.under > 0 ? 1 : 0)] = 1;
-          this.low.push({ i0: W(i0 + a), i1: W(i0 + b + Math.round(20 / ds)), b: 14, h: 4.7, lead: Math.round(46 / ds), side: o.under });
+          this.low.push({ i0: W(i0 + a), i1: W(i0 + b + Math.round(20 / ds)), roof: W(i0 + b + Math.round(3 / ds)), b: 14, h: 4.7, lead: Math.round(46 / ds), side: o.under });
         }
       }
     }
@@ -52689,6 +52693,11 @@ var Track = class {
   /** centre of the branch on side s (-1 left, 1 right) at sample i, 0 away from a fork */
   shift(i, s2) {
     return this.fk[i] ? s2 > 0 ? this.fR[i] : this.fL[i] : 0;
+  }
+  /** the same between two samples (i may be a fraction), without steps */
+  shiftAt(i, s2) {
+    const a = Math.floor(i), f = i - a, N3 = this.N, w = (k) => (k % N3 + N3) % N3;
+    return lerp2(this.shift(w(a), s2), this.shift(w(a + 1), s2), f);
   }
   /** metres from the middle of the road, or of the nearer branch in a fork (never more than from the middle, so the mouth stays road) */
   fromLane(i, lat) {
@@ -53307,7 +53316,7 @@ var Race = class {
     this.watch?.();
     if (this.state == "race") {
       let run = 0;
-      for (const c of cars) if (!c.finished && !(c.wrecked && !c.human)) run++;
+      for (const c of cars) if (!c.finished) run++;
       if (!run || this.time > this.limit) this.state = "done";
     }
   }
@@ -53608,16 +53617,14 @@ var Race = class {
         c.lastLap = c.lapT;
         c.best = c.best ? Math.min(c.best, c.lapT) : c.lapT;
         c.lapT = 0;
-        if (c.laps >= this.laps && this.time <= this.limit && !(c.wrecked && !c.human)) {
+        if (c.laps >= this.laps && this.time <= this.limit) {
           c.finished = true;
           c.time = c.finT = this.time;
           this.limit = Math.min(this.limit, this.time + this.left);
           c.place = ++this.finCount;
           this.events.push({ t: "lap", id: c.id }, { t: "finish", id: c.id, place: c.place });
-          if (c.human) {
-            c.wrecked = false;
-            c.dmg = Math.min(c.dmg, 0.6);
-          }
+          c.wrecked = false;
+          c.dmg = Math.min(c.dmg, 0.6);
         } else this.events.push({ t: "lap", id: c.id });
       }
     }
@@ -53631,19 +53638,13 @@ var Race = class {
         this.events.push({ t: "wreck", id: c.id, player: c.isPlayer });
       }
     }
-    if (c.wrecked) {
-      c.wreckT += dt;
-      if (c.human) {
-        if (c.wreckT > 2.5) {
-          c.wrecked = false;
-          c.dmg = 0.4;
-          this.respawn(c, 10);
-        }
-      } else if (c.wreckT > 6) {
-        c.gone = true;
-        c.y = c.gh = -500;
-        c.vx = c.vz = c.vy = c.speed = 0;
-        c.tele = true;
+    if (c.wrecked && (c.wreckT += dt) > 2.5) {
+      c.wrecked = false;
+      c.dmg = c.human ? 0.4 : 0;
+      if (!this.respawn(c, 10)) {
+        c.wrecked = true;
+        c.dmg = 1;
+        c.wreckT = 2.2;
       }
     }
     if (c.dmg < 1 && (c.invT -= dt) > 0) c.dmg = Math.min(c.dmg, c.invD);
@@ -53679,7 +53680,8 @@ var Race = class {
     let best = c.i, bs = -1e9;
     for (let q = 0; q <= 34; q += 2) {
       const i = (c.i - q + N3) % N3;
-      for (const lat of [t.line[i], -4, 4, 0]) {
+      const sd = c.br || (c.loc.lat >= t.ic[c.i] ? 1 : -1), m = t.shift(i, sd), own = t.lineOn(i, sd);
+      for (const lat of [own, m - 4, m + 4, m]) {
         let g = 99;
         for (const o of this.cars) {
           if (o === c || o.gone) continue;
@@ -53692,7 +53694,7 @@ var Race = class {
           const cl = d < 0 ? Math.max(0, o.speed - v) * 1.1 : Math.max(0, v - o.speed) * 0.6;
           g = Math.min(g, Math.abs(d) - 6 - cl);
         }
-        const sc = Math.min(g, 12) * 3 - q * 0.5 - (lat == t.line[i] ? 0 : 1) - (this.airZ[i] || t.tight[i] ? 20 : 0);
+        const sc = Math.min(g, 12) * 3 - q * 0.5 - (lat == own ? 0 : 1) - (this.airZ[i] || t.tight[i] ? 20 : 0);
         if (sc > bs) {
           bs = sc;
           best = i;
@@ -53706,7 +53708,10 @@ var Race = class {
       c.ai.stuckT = 1;
       return false;
     }
-    this.setPose(c, best, clamp2(c._l, -t.hw + 1.5, t.hw - 1.5), v);
+    {
+      const m = t.shift(best, c.br || (c.loc.lat >= t.ic[c.i] ? 1 : -1));
+      this.setPose(c, best, clamp2(c._l, m - t.hw + 1.5, m + t.hw - 1.5), v);
+    }
     c.tele = true;
     c.invT = 1.5;
     c.invD = c.dmg;
@@ -54372,9 +54377,9 @@ var Race = class {
     c.aiN = a.nitT > 0 && dv > 1 && Math.abs(c.aiS) < 0.4;
     if (Math.abs(c.lat) > 4) c.aiT *= 0.6;
   }
-  // ---- classification: finished by time, running by distance, wrecked last (latest wreck first)
+  // ---- classification: finished by time, the others by distance; a wrecked car drives on, so it counts like any other
   rank() {
-    const cs = this.cars, o = this.order, ky = (c) => c.finished ? 1e9 - c.finT * 1e3 : c.wrecked && !c.human ? -1e9 + c.wreckAt * 1e3 : c.prog;
+    const cs = this.cars, o = this.order, ky = (c) => c.finished ? 1e9 - c.finT * 1e3 : c.prog;
     for (const c of cs) c._k = ky(c);
     let sw = 0;
     for (let i = 1; i < o.length; i++) {
@@ -54393,7 +54398,7 @@ var Race = class {
   finalResults() {
     const len = this.t.len * this.laps, now2 = this.time;
     const r = this.order.map((id) => {
-      const c = this.cars[id], dnf = c.wrecked && !c.human;
+      const c = this.cars[id], dnf = false;
       let time = c.time, est = false;
       if (!c.finished && !dnf) {
         est = true;
@@ -54934,7 +54939,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.48.2" : "";
+var version = () => true ? "0.49.0" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
