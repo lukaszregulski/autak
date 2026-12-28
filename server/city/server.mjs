@@ -50100,6 +50100,9 @@ function peak(ctx, x, z, r, h, o = {}) {
   const mesh = new three_module_exports.Mesh(g, new three_module_exports.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: three_module_exports.DoubleSide }));
   mesh.name = "peak";
   ctx.group.add(mesh);
+  peakWood(ctx, o, { pos, m, n, W, snow, x, z, r, h, R });
+}
+function peakWood(ctx, o, { pos, m, n, W, snow, x, z, r, h, R, grid }) {
   if (o.wood) {
     const cg = new three_module_exports.BufferGeometry();
     {
@@ -50116,7 +50119,7 @@ function peak(ctx, x, z, r, h, o = {}) {
     const im = new three_module_exports.InstancedMesh(cg, new three_module_exports.MeshStandardMaterial({ roughness: 1 }), o.wood), D = new three_module_exports.Object3D(), K = new three_module_exports.Color();
     let q = 0;
     for (let k = 0; k < o.wood * 16 && q < o.wood; k++) {
-      const j = m * (0.5 + 0.5 * Math.sqrt(R())) | 0, i = R() * n | 0, b = (j * W + i) * 3, e = (pos[b + 1] - (o.y || 0)) / h;
+      const j = m * (grid ? R() : 0.5 + 0.5 * Math.sqrt(R())) | 0, i = R() * n | 0, b = (j * W + i) * 3, e = (pos[b + 1] - (o.y || 0)) / h;
       if ((pos[b] - x) * x + (pos[b + 2] - z) * z > -0.25 * r * Math.hypot(x, z) || pos[b + 1] < 1 || e > snow * 0.62 || R() < e / snow * 1.1 || noise(pos[b] / r * 9, pos[b + 2] / r * 9) + 0.5 * noise(pos[b] / r * 31, pos[b + 2] / r * 31) < -0.12) continue;
       const c2 = (Math.min(j + 1, m) * W + i + 1) * 3, f = R(), s2 = r * (55e-4 + 75e-4 * R() * R() + 2e-3 * R());
       D.position.set(lerp2(pos[b], pos[c2], f), lerp2(pos[b + 1], pos[c2 + 1], f) - s2 * 0.3, lerp2(pos[b + 2], pos[c2 + 2], f));
@@ -50131,6 +50134,75 @@ function peak(ctx, x, z, r, h, o = {}) {
     im.name = "peakwood";
     ctx.group.add(im);
   }
+}
+function massif(ctx, x, z, r, h, o = {}) {
+  const R = rng(o.seed || Math.abs(x * 7 + z) | 0);
+  let n = Math.max(16, Math.min(170, Math.round(o.n || 120))), m = Math.max(16, Math.min(170, Math.round(o.m || 120)));
+  if (n * m > 16e3) {
+    const s2 = Math.sqrt(16e3 / (n * m));
+    n = Math.max(16, Math.floor(n * s2));
+    m = Math.max(16, Math.floor(m * s2));
+  }
+  const W = n + 1, ph = R() * 100, rg = o.ridge ?? 0.16, k0 = o.sharp ?? 1.35, snow = o.snow ?? 0.6, y0 = o.y || 0, ta = 6.283185307179586, count = 2 + Math.floor(R() * 3), shoulders = [];
+  for (let k = 0; k < count; k++) {
+    const a = ta * (k + (R() - 0.5) * 0.24) / count + ph, d = r * R.r(0.29, 0.46);
+    shoulders.push([Math.cos(a), Math.sin(a), d, r * R.r(0.095, 0.15), R.r(0.1, 0.17)]);
+  }
+  const sm = (a, b, v) => {
+    v = clamp2((v - a) / (b - a));
+    return v * v * (3 - 2 * v);
+  };
+  const P2 = (i, j) => {
+    const X = r * (2 * i / n - 1), Z = r * (2 * j / m - 1), u = Math.hypot(X, Z) / r;
+    if (u >= 1) return [x + X, y0 - 30, z + Z];
+    const a = Math.atan2(Z, X), cx2 = X / r, cz = Z / r, warp = noise(cx2 * 3.8 + ph, cz * 3.8 - ph) * 0.23, active = sm(0.13, 0.32, u) * (1 - sm(0.72, 0.97, u)), channel = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(a * 7.5 + warp * 3.2 + u * 5 + ph))), 3), branch = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(a * 15 + warp * 5 - u * 8 + ph * 0.7))), 5);
+    let v = 0.62 * Math.pow(Math.max(0, 1 - u * u), k0) + 0.34 * Math.exp(-Math.pow(u / 0.155, 2));
+    for (const [ca, sa, d, w, top] of shoulders) {
+      const along = X * ca + Z * sa, across = -X * sa + Z * ca - r * 0.018 * noise(along / r * 5 + ph, ca * 4 + sa * 4), crest = Math.exp(-Math.pow(across / (r * (0.065 + 0.13 * u)), 2));
+      v += rg * 0.59 * crest * sm(0.035, 0.17, along / r) * (1 - sm(0.63, 0.94, along / r));
+      v += top * Math.exp(-Math.pow((along - d) / w, 2) - Math.pow(across / (w * 0.78), 2));
+    }
+    v -= rg * (0.13 * channel + 0.06 * branch) * active;
+    const cr = (q) => 1 - Math.abs(q) * 2.2, wx = cx2 + 0.05 * noise(cz * 7 + ph, cx2 * 7), wz = cz + 0.05 * noise(cx2 * 7 - ph, cz * 7);
+    v += rg * (0.2 * cr(noise(wx * 3.1 + ph, wz * 3.1)) + 0.13 * cr(noise(wx * 6.3 - ph, wz * 6.3)) + 0.075 * cr(noise(wx * 13 + ph, wz * 13)) + 0.035 * cr(noise(wx * 27, wz * 27 - ph)) - 0.22) * (1 - sm(0.6, 1, u)) * Math.min(1, 0.35 + u * 2.4);
+    v += (noise(cx2 * 16 + ph, cz * 16 - ph) * 9e-3 + noise(cx2 * 37 - ph, cz * 37 + ph) * 25e-4) * (1 - sm(0.76, 1, u));
+    const foot = sm(0.85, 1, u);
+    return [x + X, y0 + h * v * (1 - foot) - 30 * foot, z + Z];
+  };
+  const C = [o.low || "#4d6a58", o.mid || "#6b7683", o.dark || "#4c5866", "#eef3f8", "#cddfed"].map((v) => new three_module_exports.Color(v)), pos = [], col = [], ix = [], T = new three_module_exports.Color(), S5 = new three_module_exports.Color(), inside = new Uint8Array(W * (m + 1)), gul = new Float32Array(W * (m + 1));
+  for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+    const k = j * W + i, p = P2(i, j), X = (p[0] - x) / r, Z = (p[2] - z) / r, u = Math.hypot(X, Z);
+    pos.push(...p);
+    inside[k] = u <= 1 ? 1 : 0;
+    if (inside[k]) {
+      const a = Math.atan2(Z, X), warp = noise(X * 3.8 + ph, Z * 3.8 - ph) * 0.23;
+      gul[k] = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(a * 7.5 + warp * 3.2 + u * 5 + ph))), 3) * sm(0.13, 0.32, u) * (1 - sm(0.72, 0.97, u));
+    }
+  }
+  const bare = o.bare ?? 0.24, dx = 2 * r / n, dz = 2 * r / m;
+  for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+    const k = j * W + i, b = k * 3, e = (pos[b + 1] - y0) / h;
+    const il = Math.max(0, i - 1), ir = Math.min(n, i + 1), jb = Math.max(0, j - 1), jt = Math.min(m, j + 1), left = pos[(j * W + il) * 3 + 1], right = pos[(j * W + ir) * 3 + 1], back = pos[(jb * W + i) * 3 + 1], front2 = pos[(jt * W + i) * 3 + 1], sx = (right - left) / ((ir - il) * dx || dx), sz = (front2 - back) / ((jt - jb) * dz || dz), steep = Math.hypot(sx, sz), hollow = clamp2((left + right + back + front2 - 4 * pos[b + 1]) / (h * 0.035)), valley = clamp2(gul[k] * 0.85 + hollow * 0.35), rock = sm(1.25 - bare * 0.9, 1.75 - bare * 1.1, steep + 0.5 * noise(pos[b] / r * 21, pos[b + 2] / r * 21)) * (1 - valley * 0.52), variation = 0.055 * noise(pos[b] / r * 9 + ph, pos[b + 2] / r * 9 - ph), white = sm(snow - 0.13, snow + 0.13, e + variation + valley * 0.14 - rock * 0.25);
+    T.copy(C[0]).lerp(C[1], sm(0.05, 0.5, e));
+    T.lerp(C[2], rock * 0.78 * sm(0.12, 0.42, e));
+    S5.copy(C[3]).lerp(C[4], clamp2(valley * 0.63 + hollow * 0.15));
+    T.lerp(S5, white * (1 - 0.9 * rock * sm(0.02, 0.16, e)));
+    col.push(T.r, T.g, T.b);
+  }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+    const a = j * W + i, b = a + 1, d = a + W, c = d + 1;
+    if (inside[a] && inside[d] && inside[b]) ix.push(a, d, b);
+    if (inside[b] && inside[d] && inside[c]) ix.push(b, d, c);
+  }
+  const g = new three_module_exports.BufferGeometry();
+  g.setAttribute("position", new three_module_exports.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new three_module_exports.Float32BufferAttribute(col, 3));
+  g.setIndex(ix);
+  g.computeVertexNormals();
+  const mesh = new three_module_exports.Mesh(g, new three_module_exports.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: three_module_exports.DoubleSide }));
+  mesh.name = "peak";
+  ctx.group.add(mesh);
+  peakWood(ctx, o, { pos, m, n, W, snow, x, z, r, h, R, grid: true });
 }
 
 // src/towns/berlin.js
@@ -51006,7 +51078,7 @@ var fjord = (x, z) => {
 var town = (x, z) => x > cx(z) && z > -78 && x < 412 && z < 470 || z > 196 && x > -262 && z < 470;
 var wild = (x, z) => !town(x, z);
 function wharf(ctx, env, x, z, w, d, h, ry, near, o = {}) {
-  const R = env.R, y = Math.min(ctx.H(x, z), ctx.H(x + w * 0.35, z), ctx.H(x - w * 0.35, z), ctx.H(x, z + d * 0.35), ctx.H(x, z - d * 0.35)) - 0.05, F = env.frame(x, z, ry, y), S5 = env.frame(x, z, ry + Math.PI / 2, y), c = o.c || R.pick(PAINT), trim = c == "#efe8d6" || c == "#e9dfc4" ? R.pick([RED, "#3f5a52", "#efe8d6"]) : "#f3ecdc", n = Math.max(1, Math.round(h / 3)), T = n * 3 + 0.6, rise = w * R.r(0.5, 0.68), dark = "#22303a", front2 = d / 2;
+  const R = env.R, y = Math.min(ctx.H(x, z), ctx.H(x + w * 0.35, z), ctx.H(x - w * 0.35, z), ctx.H(x, z + d * 0.35), ctx.H(x, z - d * 0.35)) - 0.05, F = env.frame(x, z, ry, y), S5 = env.frame(x, z, ry + Math.PI / 2, y), c = o.c || R.pick(PAINT), trim = c == "#efe8d6" || c == "#e9dfc4" ? R.pick([RED, "#3f5a52", "#efe8d6"]) : "#f3ecdc", n = Math.max(1, Math.round(h / 3)), T = n * 3 + 0.6, rise = w * R.r(0.4, 0.74), dark = "#22303a", front2 = d / 2;
   F.col("#8b8a86", 0.95, 0, 0, 2).bar(0, -2, 0, w + 0.2, 2.6, d + 0.2);
   F.col(c, 0.85, 0, 0, 1);
   const pr = F.rect(w, d);
@@ -51017,7 +51089,7 @@ function wharf(ctx, env, x, z, w, d, h, ry, near, o = {}) {
   F.col(trim, 0.8);
   for (const e of [-1, 1]) {
     F.bar(e * (w / 2 - 0.02), 0.5, front2, 0.26, T - 0.5, 0.24);
-    F.rod([e * (w / 2 + 0.5), T - 0.45, front2 + 0.6], [0, T + rise + 0.12, front2 + 0.6], 0.14, 0.14, 4);
+    F.rod([e * (w / 2 + 0.5), T - rise / w + 0.12, front2 + 0.6], [0, T + rise + 0.12, front2 + 0.6], 0.14, 0.14, 4);
   }
   F.bar(0, 0.42, front2 + 0.02, w, 0.22, 0.12);
   const m = Math.max(2, Math.round(w / 2.5)), win = (f, u, yy, v, ww, hh, sg = 1) => {
@@ -51036,8 +51108,8 @@ function wharf(ctx, env, x, z, w, d, h, ry, near, o = {}) {
     if (!near && r) continue;
   }
   win(F, 0, T + rise * 0.36, front2, 1.05, 1.35);
-  if (rise > 4.4 && near) {
-    for (const e of [-1, 1]) win(F, e * w * 0.24, T + rise * 0.2, front2, 0.8, 0.95);
+  if (rise > 4.4 && w > 7 && near) {
+    for (const e of [-1, 1]) win(F, e * Math.max(w * 0.24, 1.5), T + rise * 0.13, front2, 0.8, 0.95);
   }
   F.col("#5a4636", 0.9, 0, 0, 1).bar(0, T + rise * 0.72, front2 + 1, 0.26, 0.26, 2);
   if (near) F.col("#3a3f44", 0.5, 0.5).rod([0, T + rise * 0.72, front2 + 1.8], [0, T + rise * 0.4, front2 + 1.8], 0.03, 0.03, 4);
@@ -51343,7 +51415,7 @@ var scandinavia = {
         p = q;
       }
     }
-    for (const [x, z, r, h, s2] of [[-1060, -680, 500, 430], [-1180, 60, 620, 520], [-1010, 720, 430, 320], [-560, -1240, 560, 480], [-1300, -1100, 760, 620], [430, -1180, 560, 460], [1e3, -900, 520, 440], [1180, -260, 600, 480], [1500, -1300, 760, 640], [1050, 420, 480, 330], [560, 1050, 520, 320], [-240, 1160, 480, 300], [-140, -2100, 900, 700]]) peak(ctx, x, z, r, h, { ridge: 0.34, snow: 0.2, bare: 0.62, wood: 900, low: "#dfe7ef", mid: "#7f8b98", dark: "#59636f" });
+    for (const [x, z, r, h, s2] of [[-1060, -680, 500, 430], [-1180, 60, 620, 520], [-1010, 720, 430, 320], [-560, -1240, 560, 480], [-1300, -1100, 760, 620], [430, -1180, 560, 460], [1e3, -900, 520, 440], [1180, -260, 600, 480], [1500, -1300, 760, 640], [1050, 420, 480, 330], [560, 1050, 520, 320], [-240, 1160, 480, 300], [-140, -2100, 900, 700]]) massif(ctx, x, z, r, h, { ridge: 0.34, snow: 0.2, bare: 0.62, wood: 900, low: "#dfe7ef", mid: "#66717e", dark: "#353d49" });
   },
   far: { n: 150, r: 260, h: [6, 11], col: PAINT, kind: [14], roof: ROOF, pitch: 1, skip: (x, z) => wild(x, z) && !(z > 470 && x > -200 && x < 420) },
   hills: 0
@@ -51428,7 +51500,10 @@ function tinHouse(ctx, env, x, z, w, d, h, ry, near) {
       F.col("#f4ead2", 0.7).box(u, yy + hh / 2 + 0.12, d / 2 + 0.12, 1.3, 0.16, 0.12);
       if (door) F.col(o(), 0.6, 0, 0, 1).box(u, yy, d / 2 + 0.13, 0.9, hh, 0.06);
     }
-    if (near) {
+    if (!near) {
+      F.col("#22303a", 0.15, 0.3);
+      for (const s2 of [-1, 1]) F.box(s2 * (w / 2 + 0.03), y0 + 1.6, -d * 0.05, 0.08, 1.4, 1).box(s2 * w * 0.24, y0 + 1.6, -d / 2 - 0.03, 1, 1.4, 0.08);
+    } else {
       const sc = o();
       for (const s2 of [-1, 1]) for (const v of d > 7.4 ? [-d * 0.24, d * 0.2] : [0]) {
         F.col("#22303a", 0.15, 0.3).box(s2 * (w / 2 + 0.1), y0 + 1.6, v, 0.1, 1.4, 0.95);
@@ -51458,11 +51533,11 @@ function tinHouse(ctx, env, x, z, w, d, h, ry, near) {
   }
   const T = 0.35 + n * H;
   if (R() < 0.62) {
-    pitched(F, w, d, T, d * 0.2, R.pick(["#8a8f92", "#a8543a", "#6f7a80", "#b9b4a8"]), { ov: 0.35, wall: c[n - 1], kind: 3 });
+    pitched(F, w, d, T, d * 0.2, R.pick(["#8a8f92", "#a8543a", "#6f7a80", "#b9b4a8", "#7a3a34", "#4f7a78", "#c9a45a", "#9aa8ae"]), { ov: 0.35, wall: c[n - 1], kind: 3 });
   } else {
     F.col(o(), 0.6).bar(0, T, d / 2 - 0.1, w, 0.9, 0.2);
     F.col("#8a8f92", 0.6, 0.3, 0, 3).bar(0, T, 0, w, 0.18, d);
-    if (R() < 0.6) F.col("#3f78b8", 0.6).cyl(w * 0.2, T + 0.2, -d * 0.2, 0.7, 0.7, 1.2, 10);
+    if (R() < 0.6) F.col(R.pick(["#3f78b8", "#2a2d31", "#d8d4c8", "#8a8f92"]), 0.6).cyl(w * R.r(-0.3, 0.3), T + 0.2, -d * R.r(0.05, 0.3), 0.7, 0.7, 1.2, 10);
   }
   if (near && R() < 0.4) {
     const p = F.P(w * 0.5 + 0.2, d / 2 + 1);
@@ -51493,7 +51568,18 @@ function palace(ctx, env, x, z, ry) {
   wing(-29.5, 10, 24, 18.5, 0.6);
   wing(29.5, 10, 24, 18.5, 0.6);
   wing(0, 15, 24, 19, 0.6);
-  F.col("#3a2f2e", 0.8).box(0, 5.6, 12.62, 5.6, 10, 0.12);
+  F.col("#9c5f5a", 0.85).box(0, 5.6, 12.62, 5.6, 10, 0.12);
+  F.col("#5a3520", 0.7, 0, 0, 1).box(0, 4, 12.7, 4.4, 6.2, 0.12);
+  F.col("#7a4c2e", 0.7, 0, 0, 1);
+  for (const s2 of [-1, 1]) for (let k = 0; k < 3; k++) F.box(s2 * 1.08, 2.1 + k * 1.9, 12.78, 1.5, 1.5, 0.08);
+  F.col("#2a1c14", 0.8).box(0, 4, 12.79, 0.12, 6.2, 0.08);
+  F.col("#ffd9a0", 0.3, 0, 0.55).box(0, 8.7, 12.7, 4.4, 2.6, 0.1);
+  F.col("#f6e9dc", 0.8).box(0, 7.3, 12.8, 4.6, 0.28, 0.14);
+  for (let k = -2; k < 3; k++) F.box(k * 0.72, 8.75, 12.8, 0.12, 2.6, 0.08, 0, 0, -k * 0.2);
+  for (const s2 of [-1, 1]) {
+    F.col("#2a2622", 0.5, 0.5).bar(s2 * 4.5, 5.2, 12.9, 0.12, 0.9, 0.5);
+    F.col("#ffe0a8", 0.3, 0, 1.6).box(s2 * 4.5, 5.1, 13.2, 0.42, 0.7, 0.42);
+  }
   F.col(W, 0.8);
   for (let i = 0; i < 9; i++) {
     const a = i / 8 * 3.1416;
@@ -51501,7 +51587,23 @@ function palace(ctx, env, x, z, ry) {
   }
   for (const s2 of [-1, 1]) F.bar(s2 * 3.3, 0.9, 12.8, 1, 9.2, 0.5);
   for (const s2 of [-1, 1]) for (let i = 0; i < 5; i++) column(F, s2 * (10 + i * 4.4), 10.4, 10.6, 0.32, 4, W, { n: 8 });
-  for (const s2 of [-1, 1]) F.col("#4a2c30", 0.8).box(s2 * 19, 12.3, 10.06, 20, 3.6, 0.1);
+  for (const s2 of [-1, 1]) {
+    F.col("#a5605c", 0.9).box(s2 * 19, 12.3, 10.06, 20, 3.6, 0.1);
+    F.col("#7d4644", 0.9).box(s2 * 19, 13.85, 10.12, 20, 0.5, 0.08);
+    for (let i = 0; i < 5; i++) {
+      const u = s2 * (10 + i * 4.4) + s2 * 2.2;
+      if (i == 4) continue;
+      F.col(W, 0.8).box(u, 12, 10.13, 2.1, 3, 0.08);
+      F.col("#3f5a6a", 0.12, 0.35).box(u, 11.9, 10.18, 1.7, 2.7, 0.08);
+      F.col(W, 0.8).box(u, 11.9, 10.23, 0.12, 2.7, 0.06).box(u, 12.5, 10.23, 1.7, 0.12, 0.06);
+      for (let k = 0; k < 7; k++) {
+        const a = (k + 0.5) / 7 * 3.1416, b = k / 7 * 3.1416, c = (k + 1) / 7 * 3.1416;
+        F.quad([u - Math.cos(b) * 1.9, 13 + Math.sin(b) * 1.15, 10.62], [u - Math.cos(c) * 1.9, 13 + Math.sin(c) * 1.15, 10.62], [u - Math.cos(c) * 1.9, 14.35, 10.62], [u - Math.cos(b) * 1.9, 14.35, 10.62]);
+      }
+    }
+    F.col(W, 0.8).box(s2 * 19, 10.95, 10.7, 20, 0.14, 0.14);
+    for (let k = 0; k < 34; k++) F.box(s2 * 19 + (k / 33 - 0.5) * 19.6, 10.5, 10.7, 0.12, 0.8, 0.12);
+  }
   for (const s2 of [-1, 1]) {
     F.col("#6d7a80", 0.6, 0.2, 0, 20).cone(s2 * 29.5, 18.8, 0.6, 7, 4.4, 4);
   }
@@ -51512,7 +51614,7 @@ function palace(ctx, env, x, z, ry) {
   ctx.blockRect(x, z, 68, 29, ry, 1);
   for (let i = 0; i < 7; i++) for (const s2 of [-1, 1]) {
     const p = F.P(s2 * (7 + i * 4), 22);
-    env.tree("palm", p[0], p[1], 0.8);
+    env.tree("palm", p[0] + env.R.r(-0.7, 0.7), p[1] + env.R.r(-1.2, 1.2), env.R.r(0.62, 1));
   }
 }
 function opera(ctx, env, x, z, ry) {
@@ -51779,9 +51881,9 @@ var inOld = (x, z) => {
 var oil = (x, z) => x > 262 && z < 232 && z > -300 && !(z < -30 && x < 330);
 var wild2 = (x, z) => oil(x, z) || z < -196 && x > -330;
 var shore = (x, z) => z > 388;
-var OLD2 = { wall: ["#dcc59a", "#cdb285", "#e4d2ae", "#c2a578", "#d6bb90"], trim: ["#e9d8b4", "#8a5a38", "#cdb285"], kind: 14, bw: 2.9, fh: 3.5, shop: false, band: 1, balc: "alt", stag: 1, roof: "flat", rail: "#7a4a2c", roofs: [0.12, 0.3, 0.7, 0.76], flat: ["#bfa67c", "#a8916c", "#cdb991"], quoin: 1 };
-var BOOM = { wall: ["#e8d8b6", "#ddc79c", "#efe3c8", "#d3bb8e", "#e2cfae"], trim: ["#f6ecd6", "#e6d3a8"], kind: 29, bw: 3.1, fh: 4.1, quoin: 1, band: 1, balc: "alt", stag: 1, roof: (R) => R() < 0.3 ? "mansard" : "flat", roofc: ["#5a6a68", "#6a5a4c"], rail: "#2c3034", awnings: ["#2f7a8a", "#8a2f3a", "#c89a3a", "#3f6a4a"] };
-var MID = { wall: ["#dccfb4", "#c9bda4", "#e4dcc8", "#b9ae9a"], trim: ["#efe8d6"], kind: 26, bw: 3.5, fh: 3.1, balc: "run", roof: "flat", rail: "#c4b89c", roofs: [0.3, 0.45, 0.7, 0.95] };
+var OLD2 = { wall: ["#dcc59a", "#c99f74", "#ecdfc4", "#b89468", "#d6b48c", "#d9c8a8"], trim: ["#e9d8b4", "#8a5a38", "#cdb285"], kind: 14, bw: 2.9, fh: 3.5, shop: false, band: 1, balc: "alt", stag: 1, roof: "flat", rail: "#7a4a2c", roofs: [0.12, 0.3, 0.7, 0.76], flat: ["#bfa67c", "#9a6a4a", "#cdb991", "#8f8474"], quoin: 1 };
+var BOOM = { wall: ["#ece0c4", "#d2ab84", "#e6d2a4", "#c9b8a0", "#dfb79a", "#bfc4b4"], trim: ["#f6ecd6", "#e6d3a8"], kind: 29, bw: 3.1, fh: 4.1, quoin: 1, band: 1, balc: "alt", stag: 1, roof: (R) => R() < 0.3 ? "mansard" : "flat", roofc: ["#4f7a72", "#7a4a3a", "#4a5058"], rail: "#2c3034", awnings: ["#2f7a8a", "#8a2f3a", "#c89a3a", "#3f6a4a"] };
+var MID = { wall: ["#dccfb4", "#b9c0bc", "#e8dcc4", "#c9a68c"], trim: ["#efe8d6"], kind: 26, bw: 3.5, fh: 3.1, balc: "run", roof: "flat", rail: "#c4b89c", roofs: [0.3, 0.45, 0.7, 0.95] };
 function round(ctx, env, x, z, ry) {
   const F = env.frame(x, z, ry);
   F.col(S3, 0.95, 0, 0, 2).cyl(0, -2, 0, 11, 10.4, 3.2, 32);
@@ -51850,7 +51952,7 @@ function gate(ctx, env, i) {
     for (const s2 of [-1, 1]) s2 > 0 ? F.quad([a * w, A, D], [b * w, B, D], [b * w, T, D], [a * w, T, D]) : F.quad([b * w, B, -D], [a * w, A, -D], [a * w, T, -D], [b * w, T, -D]);
     F.col(S3, 0.9, 0, 0, 2);
     F.quad([b * w, B, D], [a * w, A, D], [a * w, A, -D], [b * w, B, -D]);
-    for (const s2 of [-1, 1]) {
+    for (const s2 of [-1, 1]) if (k > 2 && k < n - 3) {
       F.col("#2f8a94", 0.4, 0.1);
       F.rod([a * w, A + 0.5, s2 * (D + 0.1)], [b * w, B + 0.5, s2 * (D + 0.1)], 0.24, 0.24, 5);
     }
@@ -52019,6 +52121,22 @@ var baku = {
       derrick(env.frame(x, z, R() * 3), R.r(19, 27));
       ctx.blockRect(x, z, 10, 10, 0, 0.5);
     }
+    for (let k = 0, n2 = 0; k < 2600 && n2 < 520; k++) {
+      const x = R.r(-900, 900), z = R.r(-1e3, 260), r = Math.hypot(x, z);
+      if (Math.max(Math.abs(x), Math.abs(z)) < 505 || r > 980 || R() < (r - 500) / 700 || noise(x / 70 + 2, z / 70) < -0.12) continue;
+      n2++;
+      const F = env.frame(x, z, R() * 6.28), s2 = R.r(1.2, 3.2) * (1 + (r - 500) / 500);
+      if (R() < 0.55) {
+        F.col(R.pick(["#a88c62", "#b89c70", "#937850", "#c2a67a"]), 0.96, 0, 0, 2);
+        for (let j = 0; j < 3; j++) {
+          const q2 = s2 * (1 - j * 0.25);
+          F.sph((j - 1) * s2 * 1.3, q2 * 0.1, R.r(-1, 1) * s2, q2, 6, 4, 1.4, 0.62, 1);
+        }
+      } else {
+        F.col(R.pick(["#7d7f48", "#94894e", "#6c7444"]), 0.95);
+        for (let j = 0; j < 4; j++) F.sph(R.r(-2.4, 2.4) * s2, s2 * 0.1, R.r(-2.4, 2.4) * s2, s2 * R.r(0.4, 0.75), 5, 4, 1, 0.7, 1);
+      }
+    }
     let q = null;
     for (const [x, z] of [[250, 452], [300, 480], [356, 470], [410, 500], [470, 478], [520, 520], [590, 500]]) {
       const F = env.frame(x, z, 0.3, 2.2);
@@ -52123,11 +52241,11 @@ var bakuMap = {
   forkTrees: ["stonepine", "bush"],
   jumps: [],
   river: [],
-  beach: (x, z) => wild2(x, z) || Math.max(Math.abs(x), Math.abs(z)) > 470 ? 1 : sstep(388, 392, z),
+  beach: (x, z) => wild2(x, z) || z < 300 && Math.max(Math.abs(x), Math.abs(z)) > 470 ? 1 - 0.62 * sstep(-0.25, 0.4, noise(x / 85 + 4, z / 85) + 0.4 * noise(x / 24, z / 24)) : sstep(388, 392, z),
   h(x, z) {
     let h = 4.2 + 27 * sstep(150, -400, z) * (0.9 + 0.1 * noise(x / 70, z / 70)) + 3 * sstep(-10, 60, noise(x / 50, z / 50) * 40) * sstep(60, -60, z) + mound(x, z);
     const r = Math.hypot(x, z);
-    if (z < 300) h += sstep(540, 1300, r) * sstep(300, 0, z) * (60 + 70 * noise(x / 190, z / 190) + 24 * noise(x / 60, z / 60));
+    if (z < 300) h += sstep(540, 1300, r) * sstep(300, 0, z) * (66 + 70 * noise(x / 190, z / 190) + 24 * noise(x / 60, z / 60) - 30 * Math.pow(1 - Math.abs(noise(x / 105 + 7, z / 105)), 5));
     return lerp2(h, -8, sstep(390, 410, z + 5 * noise(x / 40, 3)));
   }
 };
@@ -52209,8 +52327,8 @@ var arabiaMap = {
     if (x < -190 && z < 60) h = lerp2(h, 9.5 + 8 * sstep(20, -300, z), sstep(-170, -215, x) * sstep(70, 20, z));
     const far = sstep(500, 900, r);
     h += far * (26 * dune(x, z, 260, 3) + 34 * dune(x * 0.8, z, 420, 8)) * (z > 300 ? 0.55 : 1);
-    const b = noise(x / 150 + 3, z / 130 - 6) + 0.2 * noise(x / 40, z / 40);
-    h += sstep(470, 640, r) * (x > -420 || z < -300 ? 1 : 0.3) * sstep(420, 300, z) * 70 * sstep(0.3, 0.42, b) * (0.7 + 0.5 * noise(x / 200, z / 200));
+    const b = noise(x / 190 + 3, z / 165 - 6) + 0.05 * noise(x / 40, z / 40);
+    h += sstep(470, 640, r) * (x > -420 || z < -300 ? 1 : 0.3) * sstep(420, 300, z) * (34 * sstep(0.16, 0.24, b) + 26 * sstep(0.3, 0.37, b)) * (0.85 + 0.3 * noise(x / 260, z / 260));
     const e = Math.hypot((x - 52) / 104, (z + 78) / 118) + 0.16 * noise(x / 24, z / 24) + 0.06 * noise(x / 8, z / 8);
     h += (1 - sstep(0.62, 0.8, e)) * 26 * (z < 30 ? 1 : 0.4);
     {
@@ -54816,7 +54934,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.48.1" : "";
+var version = () => true ? "0.48.2" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
