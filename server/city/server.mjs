@@ -54947,7 +54947,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.50.1" : "";
+var version = () => true ? "0.51.0" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
