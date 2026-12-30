@@ -1,5 +1,5 @@
 {
- "version": "0.52.0",
+ "version": "0.53.0",
  "files": [
   {
    "name": "index.html",
@@ -122,8 +122,8 @@
   },
   {
    "key": "vancouver.jpg",
-   "name": "assets/vancouver.90d253e8f5.jpg",
-   "size": 50651
+   "name": "assets/vancouver.8339309922.jpg",
+   "size": 47674
   },
   {
    "key": "three.js",
@@ -132,8 +132,8 @@
   },
   {
    "key": "game.js",
-   "name": "assets/game.4a42fc301f.js",
-   "size": 1494784
+   "name": "assets/game.d6f0a11182.js",
+   "size": 1506720
   }
  ]
 }
