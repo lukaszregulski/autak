@@ -50606,7 +50606,7 @@ var polandMap = {
   start: [-70, 332],
   forks: [[60, -312, [-388, -226], { over: -1, under: 1, deck: "arch", roof: "garden", stone: "#a5543c" }]],
   jumps: [],
-  river: [{ w: 17, pts: [[-520, -70, 0], [-458, -44], [-412, 10], [-406, 70], [-444, 122], [-520, 150]].map((p) => [p[0], p[1], 0, 60]) }],
+  river: [{ w: 17, pts: [[-520, -70, 0], [-470, -44], [-430, 10], [-426, 70], [-456, 122], [-520, 150]].map((p) => [p[0], p[1], 0, 60]) }],
   h(x, z) {
     let h = 5;
     h = lerp2(h, 24, hill(x, z));
@@ -52257,6 +52257,118 @@ var bakuMap = {
   }
 };
 
+// src/routes.js
+var ROUTES = {
+  // Manhattan: nothing but avenues, streets and right angles. The long avenue in the south splits twice in a row
+  ny: {
+    sub: "Only avenues and right angles, and a corkscrew round the lady with the torch",
+    track: [[90, -414, 3.4, 34], [-440, -414, 3.4, 32], [-440, -176, 3.4, 28], [-322, -176, 3.4, 28], [-322, 66, 3.4, 28], [-440, 66, 3.4, 28], [-440, 322, 3.4, 36], [440, 322, 3.4, 38], [440, 64, 3.4, 30], [338, 64, 3.4, 30], [338, -138, 3.4, 60], [338, -232, 3.4, 36], [436, -232, 3.4, 36], [436, -138, 6, 36], [338, -138, 10.9, 60], [90, -138, 3.4, 34]],
+    start: [-60, -414],
+    via: [[410, -138, 190, -138, 7]],
+    forks: [[-372, 322, 300, { over: -1, ramp: 58, deck: "steel", steel: "#3f6f7a", stone: "#8d7a68", rise: 70 }], [96, 322, 260, { wide: 28, ramp: 84, dip: 4 }]]
+  },
+  // one avenue across the whole city, through the gate and on both sides round the golden lady; then the river bank and a bridge over the avenue
+  berlin: {
+    sub: "One long avenue through the gate, round the golden lady, and a bridge over it all",
+    track: [[440, 60, 4, 36], [-450, 60, 4, 46], [-450, -285, 4, 46], [-70, -285, 4, 70], [70, -215, 4, 60], [250, -215, 4, 38], [250, 60, 13, 60], [250, 196, 4.4, 36], [86, 196, 4, 30], [86, 340, 4, 34], [440, 340, 4, 40]],
+    start: [330, 60],
+    via: [[250, -60, 250, 140, 7]],
+    forks: [[-190, 60, 190, { wide: 35, ramp: 78, dip: 0, bare: 1 }], [-436, -200, [-80, -285], { under: -1, cut: 0.45, roof: "plaza", stone: "#b5a58c" }]],
+    jumps: []
+  },
+  // two storeys: up the double corkscrew, over the roofs on the expressway, and back underneath it
+  tokyo: {
+    sub: "Up a double corkscrew, over the roofs on the expressway and back underneath it",
+    track: [[-446, 310, 4, 36], [404, 310, 4, 46], [404, 60, 4.6, 38], [180, 60, 7, 60], [90, 60, 8.4, 36], [90, -32, 10, 36], [180, -32, 11.8, 36], [180, 60, 14, 60], [180, 152, 16, 36], [90, 152, 18, 36], [90, -60, 18.6, 60], [90, -214, 17, 46], [-430, -214, 9, 44], [-430, -340, 4, 40], [404, -340, 4, 40], [404, -116, 4, 36], [-20, -116, 4, 28], [-20, 20, 4, 28], [-140, 20, 4, 26], [-140, -90, 4, 26], [-262, -90, 4, 26], [-262, 90, 4, 28], [-110, 150, 4, 28], [-160, 232, 4, 26], [-446, 170, 4, 34]],
+    start: [250, -340],
+    via: [[230, 60, -400, -214, 7]],
+    forks: [[-60, 310, 320, { over: -1, ramp: 66, deck: "cable", pylon: "#e8ecf4", steel: "#2fb8d8", stone: "#6a6d78" }], [-330, -340, 200, { wide: 22, ramp: 86, dip: 0 }]]
+  },
+  // a chariot course: two straights and two great bends, the shortest and simplest lap, right through the arena
+  rome: {
+    sub: "A chariot race: two straights, two great bends and right through the ancient arena",
+    track: [[-446, 290, 4, 150], [446, 290, 4, 150], [446, -60, 4, 140], [-446, -60, 4, 140]],
+    start: [-150, 290],
+    forks: [[-40, 290, 350, { over: -1, under: 1, deck: "arch", roof: "garden", stone: "#c9a578", ramp: 64 }]],
+    jumps: [[-250, -60, 1.9]]
+  },
+  // flat out along the beach, then hairpin after hairpin up through the houses on the hill, and one long way down
+  rio: {
+    sub: "Flat out along the beach, then hairpin after hairpin up through the houses on the hill",
+    track: [[-436, 296, 4, 50], [440, 296, 4, 42], [440, 204, 5, 42], [130, 204, 8, 40], [130, 116, 11, 40], [440, 116, 14, 40], [440, 28, 17, 40], [130, 28, 20, 40], [130, -62, 23, 40], [372, -62, 25, 40], [330, -196, 26, 50], [-120, -230, 14, 90], [-190, -60, 8, 60], [-436, -10, 4.4, 46]],
+    start: [-300, 296],
+    via: [],
+    forks: [[-170, 296, 520, { over: -1, under: 1, deck: "arch", roof: "rock", rock: "#6c6a66", stone: "#e8e2d2", ground: "#5b7a44" }]],
+    jumps: [[40, -218, 2]]
+  },
+  // under the tower, round the arch, and two bridges side by side over the river
+  paris: {
+    track: [[330, 300, 4.4, 60], [424, 232, 4.4, 50], [424, -206, 4.4, 46], [262, -262, 4.4, 24], [222, -164, 4.4, 20], [140, -172, 4.8, 26], [112, -244, 9, 30], [0, -244, 12, 60], [-90, -244, 11, 60], [-196, -250, 6, 40], [-190, -330, 4.4, 60], [-176, -436, 4.4, 42], [0, -436, 4.4, 46], [0, -190, 4.4, 60], [0, 120, 4.4, 60], [0, 150, 4.4, 30], [100, 146, 4.4, 60], [158, 146, 4.4, 26], [158, 176, 4.4, 60], [158, 252, 4.4, 38], [234, 252, 6, 38], [234, 176, 10, 38], [158, 176, 12, 60], [50, 198, 8.4, 60], [-60, 206, 4.4, 60], [-250, 206, 4.4, 60], [-440, 190, 4.4, 42], [-440, 300, 4.4, 40]],
+    forks: [[424, 190, 350, { ramp: 70 }]]
+  },
+  // a butterfly of slanting streets with three small squares, each passed on either side
+  london: {
+    sub: "Under the great clock and round three little squares, left or right as you like",
+    track: [[-440, 302, 4, 36], [440, 302, 4, 42], [440, 150, 4, 60], [296, 6, 4, 60], [296, -130, 4, 60], [440, -274, 4, 60], [440, -400, 4, 40], [300, -400, 4, 50], [106, -206, 4, 60], [-106, -206, 4, 60], [-300, -400, 4, 50], [-440, -400, 4, 40], [-440, -210, 4, 60], [-318, -88, 4, 60], [-318, 90, 4, 60], [-440, 200, 4, 50]],
+    start: [-60, 302],
+    via: [],
+    forks: [[170, 302, 190, { wide: 21, ramp: 80, dip: 0 }], [270, -370, 176, { wide: 21, ramp: 80, dip: 0 }], [-136, -236, 176, { wide: 21, ramp: 80, dip: 0 }]],
+    jumps: []
+  },
+  // both rims and the canyon floor in great sweeping bends; the road splits all along the northern rim
+  canyon: {
+    sub: "Both rims and the canyon floor in great sweeping bends",
+    track: [[-396, 352, 46, 53], [264, 352, 46, 62], [414, 290, 45, 53], [405, 114, 36, 53], [352, 26, 25, 35], [220, 5, 12, 35], [114, 39, 9, 35], [9, 9, 8, 35], [-88, 39, 8, 35], [-189, 7, 10, 35], [-290, 32, 15, 35], [-370, -53, 21, 53], [-378, -238, 34, 106], [-290, -387, 46, 97], [-53, -308, 48, 141], [176, -396, 48, 106], [290, -290, 48, 70], [290, -150, 47, 53], [290, 150, 46.4, 53], [290, 199, 46, 35], [53, 172, 46, 88], [-176, 220, 46, 88], [-396, 167, 46, 53]],
+    start: [-60, 352],
+    via: [[290, -150, 290, 150, 7]],
+    forks: [[-270, -372, 560, { over: -1, under: 1, deck: "steel", roof: "rock", rock: "#b0683c", stone: "#b98a62", steel: "#8a4a2c", ground: "#a4683c" }]],
+    jumps: [[130, 352, 2.2]]
+  },
+  // round the castle hill in one endless bend and out over the own entry; wide avenues by the market
+  poland: {
+    sub: "Once round the royal hill in one long bend, along the wooden pier and past the market",
+    track: [[400, -312, 4.4, 44], [-118, -312, 4.2, 42], [-118, -100, 5, 60], [-118, 170, 6, 110], [-392, 170, 7, 110], [-392, -100, 11, 110], [-118, -100, 13.6, 60], [84, -100, 6, 34], [84, 332, 5, 36], [400, 332, 5, 44]],
+    start: [160, -312],
+    via: [[-250, -100, 20, -100, 7]],
+    forks: [[400, 240, 420, { over: 1, under: -1, deck: "arch", roof: "garden", stone: "#a5543c" }]]
+  },
+  // the fastest: hardly a brake pedal, wide bends, the canal jump and the causeway
+  miami: {
+    sub: "The fastest lap: wide bends, a causeway over the sea and a canal jump",
+    track: [[-400, 300, 4, 110], [318, 300, 4, 60], [318, -74, 5, 46], [424, -74, 6, 36], [446, -164, 6.4, 40], [404, -256, 6, 36], [220, -262, 4.6, 120], [-60, -340, 4, 150], [-400, -300, 4, 170]],
+    start: [-150, 300],
+    forks: [[-190, -330, [-420, -60], { wide: 24 }]]
+  },
+  china: {
+    sub: "Hairpin by hairpin up the jade hills to the Great Wall and down to a lantern city",
+    track: [[-376, 312, 8, 44], [380, 312, 8, 44], [380, 150, 9, 37], [120, 150, 12, 37], [120, 70, 16, 37], [380, 70, 20, 37], [380, -10, 25, 37], [120, -10, 30, 37], [120, -92, 34, 37], [372, -92, 38, 37], [352, -190, 41, 37], [62, -196, 42, 50], [-54, -116, 38, 60], [-165, -206, 31, 40], [-304, -186, 26, 40], [-346, -72, 20, 34], [-226, -34, 15, 24], [-204, 40, 11, 26], [-376, 40, 8, 40]],
+    forks: [[60, 312, 220, { wide: 26, ramp: 78, dip: 5 }]]
+  },
+  vancouver: {
+    sub: "A wide bend above the harbour, two bridges and a winding forest road through a giant cedar",
+    track: [[-440, 310, 5, 40], [-70, 310, 10, 60], [180, 310, 10, 60], [440, 300, 5, 130], [440, -60, 5, 150], [250, -240, 9, 120], [60, -250, 12.6, 60], [-90, -262, 10, 60], [-210, -346, 7.4, 40], [-330, -334, 6.4, 38], [-336, 20, 5.6, 46], [-150, -56, 6, 56], [-62, 56, 5.6, 56], [-236, 98, 5.4, 44], [-206, 200, 5.2, 40], [-440, 192, 5, 40]],
+    forks: [[440, 190, 260, { wide: 27, ramp: 84, dip: 6, cut: -0.5 }]]
+  },
+  scandinavia: {
+    track: [[-410, 336, 6, 60], [-410, 60, 8, 60], [-410, -90, 11, 80], [-326, -170, 14, 70], [-420, -262, 16, 60], [-392, -352, 17, 36], [-250, -318, 17, 70], [110, -318, 15, 120], [440, -346, 11, 60], [440, 430, 5, 44], [254, 430, 5, 40], [254, -30, 5, 36], [62, -40, 5, 36], [62, 336, 5, 40]],
+    forks: [[440, -270, 640, { over: -1, under: 1, deck: "steel", roof: "snow", steel: "#9c3527", stone: "#7f8489", ground: "#e4ebf3", rock: "#7a8087", tube: [120, 300] }]]
+  },
+  buenos: {
+    track: [[-424, -310, 3.6, 36], [-80, -70, 3.6, 200], [300, 190, 3.6, 34], [318, 336, 3.6, 40], [430, 336, 3.6, 40], [430, -344, 3.6, 46], [262, -344, 3.6, 34], [236, -246, 3.6, 34], [120, -250, 5, 44], [30, -160, 9.6, 90], [-160, 12, 9.8, 80], [-270, 120, 4.6, 60], [-300, 240, 3.6, 30], [-230, 300, 3.6, 28], [-250, 376, 3.6, 30], [-430, 376, 3.6, 38], [-430, 60, 3.6, 34], [-346, 20, 3.6, 28], [-344, -80, 3.6, 28], [-436, -126, 3.6, 34]],
+    forks: [[430, 250, 460, { over: 1, under: -1, deck: "steel", roof: "plaza", steel: "#e0a52a", stone: "#a2543c", ground: "#a99c86", pave: "#c9bda6", pave2: "#8f8878" }], [-430, 320, 200, { wide: 22, ramp: 86, dip: 0 }]]
+  },
+  baku: {
+    sub: "The longest straights: along the Caspian seafront and past the burning hill, then narrow old town lanes",
+    track: [[-440, 350, 4.2, 40], [440, 350, 4.4, 44], [440, -400, 24, 60], [-440, -400, 29, 60], [-430, 86, 9.4, 46], [-284, 80, 8.6, 32], [-250, -44, 10.4, 28], [-130, -72, 11.2, 30], [-92, 30, 8.8, 28], [22, 62, 8, 30], [56, -52, 11, 28], [166, -62, 11, 30], [194, 80, 7.6, 32], [108, 190, 5.8, 32], [-160, 168, 6, 30], [-222, 238, 5.2, 30], [-420, 206, 5.4, 34]],
+    start: [60, -400],
+    forks: [[-360, 350, 720, { over: -1, under: 1, deck: "arch", roof: "rock", rock: "#9a8058", stone: "#d8bf94", ground: "#b39a6c", tube: [90, 330] }]]
+  },
+  arabia: {
+    track: [[-448, 372, 7, 60], [60, 352, 6.4, 320], [440, 340, 13, 110], [430, 86, 27, 110], [196, 66, 15, 80], [116, -70, 10, 58], [214, -196, 13, 60], [440, -200, 23, 90], [430, -420, 29, 90], [100, -390, 24, 300], [-446, -420, 18, 60], [-446, -250, 16.6, 34], [-256, -250, 16.6, 34], [-256, -126, 15, 30], [-446, -126, 14, 34], [-446, 0, 11, 34], [-306, 20, 10, 30], [-330, 100, 8, 30], [-440, 120, 7.4, 36]],
+    forks: [[330, -412, 560, { over: -1, under: 1, deck: "arch", roof: "rock", rock: "#cf9f63", stone: "#d9b27c", ground: "#d0a468" }]]
+  }
+};
+
 // src/canyon.js
 var S4 = 0.88;
 var zc = (x) => 14 + 20 * Math.sin(x / 120) + 9 * Math.sin(x / 47 + 1);
@@ -52451,7 +52563,7 @@ var ALL = [
   bakuMap,
   arabiaMap
 ];
-var MAPS = ["ny", "berlin", "tokyo", "rome", "rio", "paris", "london", "canyon", "poland", "miami", "china", "vancouver", "scandinavia", "buenos", "baku", "arabia"].map((id) => ALL.find((m) => m.id == id));
+var MAPS = ["ny", "berlin", "tokyo", "rome", "rio", "paris", "london", "canyon", "poland", "miami", "china", "vancouver", "scandinavia", "buenos", "baku", "arabia"].map((id) => Object.assign(ALL.find((m) => m.id == id), ROUTES[id]));
 
 // src/track.js
 var TUBE_OUT = 190;
@@ -54947,7 +55059,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.51.0" : "";
+var version = () => true ? "0.52.0" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
