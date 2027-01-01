@@ -56358,7 +56358,7 @@ var u36 = (s2) => {
   const v = parseInt(s2, 36);
   return v >= 0 ? v / 1e3 : 0;
 };
-var version = () => true ? "0.53.0" : "";
+var version = () => true ? "0.54.0" : "";
 var vnum = (v) => /^\d{1,4}(\.\d{1,4}){2}$/.test(v) ? v.split(".").reduce((a, n) => a * 1e4 + +n, 0) : 0;
 var cleanName = (s2) => String(s2 ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").trim().slice(0, 14);
 var Online = class {
@@ -57119,6 +57119,8 @@ function warmUp(busy = () => false) {
     stop = true;
   };
 }
+import {raceClub} from "./club.mjs";
+const club = raceClub(process.env.CITYDROME_DATA_DIR);
 function referee(room, cast, snap = null) {
   const me = room.peers.get("srv");
   let n = null, race = null, last = 0, sim = null, left = 0;
@@ -57176,7 +57178,8 @@ function referee(room, cast, snap = null) {
     left() {
     },
     lobby: stop,
-    final() {
+    final(rows, go) {
+      if (room.publicVersion) club.finish(rows, go);
     },
     race(go) {
       stop();
@@ -57222,7 +57225,15 @@ function referee(room, cast, snap = null) {
   n.timer = setInterval(() => {
     if (!left) n.beat();
   }, 1e3);
-  return { set: (p) => link.set(p), event(k, id, p) {
+  return { live() {
+    const go = me.s.go;
+    if (!race || !go || me.s.ph !== "race") return null;
+    return {
+      map: go.map, laps: go.laps, time: race.time,
+      cars: race.cars.map(c => [Math.round(c.x), Math.round(c.z), c.place,
+        go.own.find(o => o[1] === c.id)?.[2] || "", Math.round(c.speed*3.6)])
+    };
+  }, set: (p) => link.set(p), event(k, id, p) {
     try {
       if (k == "join") back();
       n.event(k, id, p);
@@ -57360,7 +57371,23 @@ function startRelay({ port = PORT, page: page2 = null, tries = 10, restore = nul
       if (!me) {
         if (typeof m.j != "string") return;
         let key2 = String(m.k || "").slice(0, 40), r;
-        if (!m.j) {
+        if (m.j === "?") {
+          late.refresh();
+          if (ws.bufferedAmount < 16384 && (!ws.clubAt || now2 - ws.clubAt >= 180)) {
+            ws.clubAt = now2;
+            send(ws, club.report(rooms, m.watch));
+          }
+          return;
+        }
+        if (m.j === "*") {
+          const version = "city-1";
+          r = club.lobby(rooms, version, MAX);
+          if (!r) {
+            if (rooms.size >= ROOMS) return send(ws, { e: "busy" });
+            r = open();
+            r.publicVersion = version;
+          }
+        } else if (!m.j) {
           if (rooms.size >= ROOMS) return send(ws, { e: "busy" });
           r = open();
         } else if (!(r = rooms.get(m.j.toUpperCase()))) return send(ws, { e: "none" });
