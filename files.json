@@ -3,7 +3,7 @@
  "files": [
   {
    "name": "index.html",
-   "size": 18222
+   "size": 18261
   },
   {
    "key": "arabia.jpg",
@@ -132,8 +132,8 @@
   },
   {
    "key": "game.js",
-   "name": "assets/game.d6f0a11182.js",
-   "size": 1506720
+   "name": "assets/game.8296b00bb9.js",
+   "size": 1507442
   }
  ]
 }
