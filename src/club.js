@@ -32,7 +32,7 @@ const club = (() => {
   };
   const cups = ["Street", "Continental", "World", "Masters"];
   const editions = ["Club", "Sprint", "Apex", "Storm", "Crown"];
-  const level = () => Math.min(4, profile.cups | 0);
+  const level = () => Math.max(0, Math.min(4, profile.cups | 0));
   const el = (tag, text, cls = "") => {
     const node = document.createElement(tag);
     node.className = cls;
@@ -53,6 +53,13 @@ const club = (() => {
     #club button{display:block;width:100%;margin:.42em 0;padding:.65em .9em;text-align:left;
       border:none;background:#27334e;color:#fff;font:inherit;cursor:pointer}
     #club button:hover,#club button:focus{background:#2852e3;outline:3px solid #ffda36}
+    #club .cupList{display:grid;grid-template-columns:repeat(2,1fr);gap:.5em}
+    #club .cupList button{white-space:pre-line;margin:0;font-size:.88em}
+    #club .cupList [aria-pressed=true]{background:#2852e3}
+    #club button:disabled{opacity:.5;pointer-events:none}
+    #club .timingRow{display:grid;grid-template-columns:1.55em 3em 1fr auto;align-items:center;gap:.45em;padding:.35em 0;border-top:1px solid #384660;font-size:.85em}
+    #club .timingRow strong{border-radius:50%;text-align:center;line-height:1.55em;color:#101624}
+    #club .timingRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #club canvas{width:100%;max-height:40vh;object-fit:contain}
     #clubHints,#clubStatus{position:fixed;z-index:60;pointer-events:none;color:white;
       background:#080d1dee;padding:.4em .8em;font:700 clamp(14px,1.4vw,25px) system-ui}
@@ -93,7 +100,7 @@ const club = (() => {
   const closeFeed = () => {
     clearInterval(timer);
     if (socket) {
-      socket.onmessage = socket.onclose = null;
+      socket.onopen = socket.onmessage = socket.onclose = null;
       socket.close();
       socket = null;
     }
@@ -114,7 +121,7 @@ const club = (() => {
     return b;
   };
   function move(delta) {
-    const buttons = Array.from(menu.querySelectorAll("button"));
+    const buttons = Array.from(menu.querySelectorAll("button:enabled"));
     if (!buttons.length) return;
     const i = buttons.indexOf(document.activeElement);
     buttons[(i + buttons.length + delta) % buttons.length].focus();
@@ -208,7 +215,7 @@ const club = (() => {
   function open() {
     if (pads()[0]?.buttons[0]?.pressed) held = "ok";
     page("Race club");
-    button("Career   ·   " + level() + " / 4 cups", career);
+    button("Career   ·   " + level() + " / 4 cups", () => career());
     button("Split screen   ·   2 players", split);
     button("Live races & fastest laps", () => feed());
     button(
@@ -226,29 +233,57 @@ const club = (() => {
       });
     button("Back", () => menu.close());
   }
-  function career() {
+  function career(stage = Math.min(3, level())) {
     page("Career");
-    const stage = Math.min(3, level());
+    const saved = _f(true);
+    if (saved && !saved.done) {
+      button(
+        "Continue " +
+          cups[saved.cfg.career.stage] +
+          " Cup   ·   Race " +
+          (saved.index + 1) +
+          " / " +
+          saved.of,
+        () => {
+          menu.close();
+          fe.hook("onContinue", true);
+        },
+      );
+      note(
+        "Starting another cup replaces your career run after confirmation. Your regular tournament is saved separately.",
+      );
+    }
     const maps = Ls.slice(stage * 4, stage * 4 + 4).map((m) => m.id);
+    const results = el("div", "", "cupList");
+    for (let i = 0; i < cups.length; i++) {
+      const best = profile.best?.[i];
+      const b = button(
+        cups[i] +
+          "\n" +
+          (best
+            ? "Best P" + best
+            : i < level()
+              ? "Complete"
+              : i > level()
+                ? "Locked"
+                : "Open"),
+        () => career(i),
+      );
+      b.disabled = i > level();
+      b.setAttribute("aria-pressed", i === stage);
+      results.append(b);
+    }
+    menu.append(results);
     note(
-      (level() === 4
-        ? "All cups complete. Race Masters again."
-        : cups[stage] +
-          " Cup   ·   Finish in the top three overall to advance.") +
+      cups[stage] +
+        " Cup   ·   " +
+        (stage < level()
+          ? "Replay to improve your best finish."
+          : "Finish in the top three to unlock " + editions[stage + 1] + ".") +
         "\n" +
         maps.map(Nf).join("  /  "),
     );
-    note(
-      "Career cars unlock with each cup. Your regular garage stays available in other modes.",
-    );
-    const saved = _f();
-    if (saved && !saved.done) {
-      button("Continue current tournament", () => {
-        menu.close();
-        fe.hook("onContinue");
-      });
-      note("Starting a new cup replaces your tournament after confirmation.");
-    }
+    note("Choose your car to start a four-race cup.");
     for (let i = 0; i <= level(); i++) {
       const car = [0, 7, 17, 29, 43][i];
       button(editions[i] + "   ·   " + Qe[car].name, () => {
@@ -268,20 +303,17 @@ const club = (() => {
       });
     }
     button("Back", open);
+    (saved && !saved.done
+      ? menu.querySelector("button")
+      : results.children[stage]
+    ).focus();
   }
   function award(tour) {
-    const c = tour.cfg.career;
-    if (!tour.done || !c || c.stage !== level()) return;
-    if (
-      tour
-        .standings()
-        .slice(0, 3)
-        .some((r) => r.car === tour.cfg.car)
-    ) {
-      profile.cups = level() + 1;
-      save();
-      fe.toast("Cup complete", "good", editions[level()] + " unlocked");
-    }
+    if (!tour.done || !tour.cfg.career) return;
+    const unlocked = careerProgress(profile, tour);
+    save();
+    if (unlocked)
+      fe.toast("Cup complete", "good", editions[unlocked] + " unlocked");
   }
   function spec(id, index, options, player) {
     const car = S2(id);
@@ -318,91 +350,161 @@ const club = (() => {
   }
   function feed(code) {
     page(code ? "Live timing   ·   " + code : "Public races");
-    button("Back", code ? () => feed() : open);
+    const back = button("Back", code ? () => feed() : open);
     const msg = note("Connecting to the race server…");
     const canvas = el("canvas", "");
     canvas.width = 680;
     canvas.height = 400;
-    const table = el("p", "");
+    const table = el("div", "", "timing");
+    const list = el("div", "");
     if (code) menu.append(canvas, table);
-    let ws;
-    try {
-      ws = socket = new WebSocket("wss://autak.onrender.com/city/ws");
-    } catch {
-      msg.textContent = "This browser blocked the race connection.";
-      return;
-    }
-    const ask = () => {
-      if (ws.readyState === 1) ws.send(JSON.stringify({ j: "?", watch: code }));
-    };
-    ws.onopen = () => {
-      ask();
-      if (code) timer = setInterval(ask, 300);
-    };
-    ws.onclose = () => {
-      clearInterval(timer);
-      msg.textContent = "Server unavailable. Go back and try again.";
-    };
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      if (!code) {
-        closeFeed();
-        msg.textContent = data.races?.length
-          ? "Watch a live track map"
-          : "No public races in progress";
-        for (const id of data.races || [])
-          button("Watch   ·   " + id, () => feed(id));
-        note("Fastest laps   /   Public races");
-        const entries = Object.entries(data.best || {});
-        if (!entries.length) note("No public finishes yet.");
-        for (const [map, rows] of entries) {
-          menu.append(el("strong", Nf(map)));
-          note(
-            rows
-              .map((r, i) => i + 1 + ".   " + r.name + "   ·   " + vs(r.time))
-              .join("\n"),
-          );
+    else menu.append(list);
+
+    let projection,
+      previous,
+      failures = 0;
+    function connect() {
+      let ws;
+      try {
+        ws = socket = new WebSocket("wss://autak.onrender.com/city/ws");
+      } catch {
+        msg.textContent = "This browser blocked the race connection.";
+        return;
+      }
+      const ask = () => {
+        if (ws.readyState === 1 && !ws.bufferedAmount)
+          ws.send(JSON.stringify({ j: "?", watch: code }));
+      };
+      ws.onopen = () => {
+        ask();
+        timer = setInterval(ask, code ? 300 : 5000);
+      };
+      ws.onclose = () => {
+        clearInterval(timer);
+        if (++failures > 4) {
+          msg.textContent = "Server unavailable.";
+          button("Try again", () => feed(code));
+          return;
         }
-        return;
-      }
-      const race = data.race;
-      if (!race) {
-        closeFeed();
-        msg.textContent = "Race ended";
-        return;
-      }
-      msg.textContent =
-        Nf(race.map) + "   ·   " + race.laps + " laps   ·   " + vs(race.time);
-      const track = E0(race.map).track;
-      const ctx = canvas.getContext("2d");
-      const x0 = Math.min(...track.x),
-        z0 = Math.min(...track.z);
-      const scale = Math.min(
-        640 / (Math.max(...track.x) - x0),
-        360 / (Math.max(...track.z) - z0),
-      );
-      const x = (v) => 20 + (v - x0) * scale,
-        z = (v) => 20 + (v - z0) * scale;
-      ctx.clearRect(0, 0, 680, 400);
-      ctx.beginPath();
-      for (let i = 0; i < track.N; i++)
-        ctx.lineTo(x(track.x[i]), z(track.z[i]));
-      ctx.closePath();
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = "#536386";
-      ctx.stroke();
-      for (const [a, b, pos, name] of race.cars) {
-        ctx.fillStyle = pos === 1 ? "#ffda36" : name ? "#58cfef" : "#fff";
-        ctx.beginPath();
-        ctx.arc(x(a), z(b), name ? 7 : 3, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-      table.textContent = race.cars
-        .filter((c) => c[3])
-        .sort((a, b) => a[2] - b[2])
-        .map((c) => "P" + c[2] + "   " + c[3] + "   ·   " + c[4] + " km/h")
-        .join("\n");
-    };
+        msg.textContent = "Connection lost. Reconnecting…";
+        timer = setTimeout(connect, 1000 * 2 ** (failures - 1));
+      };
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        failures = 0;
+        if (data.e) {
+          closeFeed();
+          msg.textContent = "This server doesn't support live timing yet.";
+          return;
+        }
+        if (!code) {
+          msg.textContent = data.races?.length
+            ? "Watch a live track map"
+            : "No public races in progress";
+          if (previous === event.data) return;
+          previous = event.data;
+          const focused = document.activeElement?.dataset.race;
+          list.replaceChildren();
+          for (const id of data.races || []) {
+            const watch = button("Watch   ·   " + id, () => feed(id));
+            watch.dataset.race = id;
+            list.append(watch);
+            if (id === focused) watch.focus();
+          }
+          if (focused && !list.contains(document.activeElement)) back.focus();
+          list.append(el("p", "Fastest laps   /   Public races"));
+          const entries = Object.entries(data.best || {});
+          if (!entries.length) list.append(el("p", "No public finishes yet."));
+          for (const [map, rows] of entries) {
+            list.append(
+              el("strong", Nf(map)),
+              el(
+                "p",
+                rows
+                  .map(
+                    (r, i) => i + 1 + ".   " + r.name + "   ·   " + vs(r.time),
+                  )
+                  .join("\n"),
+              ),
+            );
+          }
+          return;
+        }
+        const race = data.race;
+        if (!race) {
+          closeFeed();
+          msg.textContent = "Race ended";
+          return;
+        }
+        msg.textContent =
+          Nf(race.map) + "   ·   " + race.laps + " laps   ·   " + vs(race.time);
+        if (projection?.map !== race.map) projection = projectTrack(race.map);
+        const { x, z, path } = projection;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, 680, 400);
+        ctx.lineWidth = 9;
+        ctx.strokeStyle = "#536386";
+        ctx.stroke(path);
+        const drivers = [];
+        for (const [a, b, pos, name, speed] of race.cars) {
+          if (name)
+            drivers.push({
+              a,
+              b,
+              pos,
+              name,
+              speed,
+              number: drivers.length + 1,
+            });
+          else {
+            ctx.fillStyle = pos === 1 ? "#ffda36" : "#fff";
+            ctx.beginPath();
+            ctx.arc(x(a), z(b), 4, 0, 2 * Math.PI);
+            ctx.fill();
+          }
+        }
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 17px system-ui";
+        table.replaceChildren();
+        for (const driver of drivers.sort((a, b) => a.pos - b.pos)) {
+          const { a, b, pos, name, speed, number } = driver;
+          const color = pos === 1 ? "#ffda36" : "#58cfef";
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x(a), z(b), 12, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.fillStyle = "#101624";
+          ctx.fillText(number, x(a), z(b));
+          const row = el("div", "", "timingRow");
+          const badge = el("strong", number);
+          badge.style.background = color;
+          row.append(
+            badge,
+            el("span", "P" + pos),
+            el("span", name),
+            el("span", Math.abs(speed) + " km/h"),
+          );
+          table.append(row);
+        }
+      };
+    }
+    connect();
+  }
+
+  function projectTrack(map) {
+    const track = E0(map).track;
+    const x0 = Math.min(...track.x),
+      z0 = Math.min(...track.z);
+    const width = Math.max(...track.x) - x0,
+      height = Math.max(...track.z) - z0;
+    const scale = Math.min(640 / width, 360 / height);
+    const x = (v) => 340 + (v - x0 - width / 2) * scale;
+    const z = (v) => 200 + (v - z0 - height / 2) * scale;
+    const path = new Path2D();
+    for (let i = 0; i < track.N; i++) path.lineTo(x(track.x[i]), z(track.z[i]));
+    path.closePath();
+    return { map, x, z, path };
   }
   function cleanup() {
     display?.remove();

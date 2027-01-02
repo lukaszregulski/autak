@@ -49,10 +49,26 @@ def smoke():
         page.wait_for_function("window.restored")
         press(3)
         page.get_by_text("Graphics quality",exact=True).first.wait_for()
+        # A previous release stored career progress in the regular slot.
+        page.evaluate("""() => localStorage.setItem("citywheels.tour",JSON.stringify({
+          v:1, cfg:{maps:["ny","berlin","tokyo","rome"],car:0,rivals:[1,2,3],
+            career:{stage:0,edition:0},laps:2,seed:1},
+          results:[[{car:0,place:1},{car:1,place:2},{car:2,place:3},{car:3,place:4}]]
+        }))""")
+        page.reload()
+        page.get_by_role("button", name="Race club", exact=True).click()
+        page.locator("#club button").first.click()
+        page.get_by_role("button",name="Continue Street Cup · Race 2 / 4").click()
+        page.get_by_role("button",name="Next race: Berlin").wait_for()
+        assert page.evaluate("""() => localStorage.getItem('citywheels.tour')===null &&
+            JSON.parse(localStorage.getItem('citywheels.tour.career')).results.length===1""")
+        page.get_by_role("button",name="Menu",exact=True).click()
+        page.get_by_role("button",name="Race club",exact=True).wait_for()
+        assert page.evaluate("!!localStorage.getItem('citywheels.tour.career')")
         assert not errors, errors
         browser.close()
         server.shutdown()
-        print("Xbox Auto, controller navigation and WebGL recovery passed")
+        print("Xbox Auto, controller navigation WebGL recovery and career migration passed")
 
 if __name__ == "__main__":
     assert Path("files.json").exists(), "Run from the checkout root"

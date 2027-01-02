@@ -39,7 +39,13 @@ hook('let r=o.me;e.fleet.update', 'let r=o.me;club.frame(e,t);e.fleet.update')
 hook('pi(xe.S),vo.snap(lr)', 'pi(xe.S),club.secondView(xe),vo.snap(lr)')
 hook('function ek({maps:e,', 'function ek({career,maps:e,')
 hook('We=new Pr({maps:e,', 'We=new Pr({career,maps:e,')
-hook('&&We.save(mi),{race:o+1', '&&We.save(mi),club.award(We),{race:o+1')
+hook('_f=()=>Pr.load(mi,', 'tourSlot=careerStorage(mi,of),_f=(career=false)=>Pr.load(tourSlot(career),')
+hook('function Bf(){We=null,Pr.clear(mi)}','function Bf(){Pr.clear(tourSlot(We?.cfg.career));We=null}')
+hook('&&We.save(mi),{race:o+1', '&&(We.save(tourSlot(We.cfg.career)),club.award(We)),{race:o+1')
+hook('We.save(mi),Yu()},c=_f()', 'We.save(tourSlot(career)),Yu()},c=_f(career)')
+hook('onContinue(){t(),We=_f()', 'onContinue(career=false){t(),We=_f(career)||_f(true)')
+hook('let e=_f();return{resume:', 'let e=_f()||_f(true);return{resume:')
+hook('function ok(){if(!We)return Wr();', 'function ok(){if(!We)return Wr();if(We.cfg.career&&!We.done){We=null;return zf()}')
 # Encourage earlier passes, keeping the inside line only when there is room.
 hook('9+Math.max(0,at)*2.4', '11+Math.max(0,at)*2.8')
 hook('1.6-n.aggr*1.9', 'K < -bt-3 ? 1.4-n.aggr*1.85 : 1.7-n.aggr*.8')
@@ -67,14 +73,14 @@ hook('kf+=t)>.5', 'kf+=Math.min(hi/1000,2))>.5')
 hook('if(!Tl||pa||Ll)', 'if(!Tl||pa||Ll||xe?.o?.split)')
 hook('if(document.hidden||club.menu?.open||club.replaying)return;', 'if(document.hidden||club.menu?.open||club.replaying||club.blockPad)return;')
 hook('One creates a room, the others join.', 'Create a private room or join a public race. Public names, positions and lap times are visible to spectators.')
-hook('var j3=So+"v1"', '\n'+Path('src/club.js').read_text()+'\nvar j3=So+"v1"')
+hook('var j3=So+"v1"', '\n'+Path('src/career.js').read_text()+'\n'+Path('src/club.js').read_text()+'\nvar j3=So+"v1"')
 
-game = game.replace('0.53.0','0.54.0')
+game = game.replace('0.53.0','0.54.1')
 subprocess.run(['node','--check'], input=game, text=True, check=True)
 asset = Path('assets/game.'+hashlib.sha256(game.encode()).hexdigest()[:10]+'.js')
 asset.write_text(game)
 manifest = json.loads(Path('files.json').read_text())
-manifest['version'] = '0.54.0'
+manifest['version'] = '0.54.1'
 for entry in manifest['files']:
     if entry.get('key') == 'game.js':
         entry.update(name=str(asset),size=asset.stat().st_size)
